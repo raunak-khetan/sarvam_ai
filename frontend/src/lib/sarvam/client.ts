@@ -30,15 +30,19 @@ function providerError(status: number): SarvamApiError {
   return new SarvamApiError("Sarvam could not complete this request. Please try again.", 502);
 }
 
+export type SarvamEndpoint = "/v2/chat/completions" | "/text-to-speech" | "/speech-to-text";
+
 async function requestOnce(
-  endpoint: "/v2/chat/completions",
+  endpoint: SarvamEndpoint,
   init: RequestInit,
   apiKey: string,
 ): Promise<Response> {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
   const headers = new Headers(init.headers);
-  headers.set("Content-Type", "application/json");
+  if (!(init.body instanceof FormData) && !headers.has("Content-Type")) {
+    headers.set("Content-Type", "application/json");
+  }
   headers.set("api-subscription-key", apiKey);
 
   try {
@@ -68,8 +72,8 @@ async function requestOnce(
 }
 
 export async function sarvamFetch(
-  endpoint: "/v2/chat/completions",
-  init: RequestInit,
+  endpoint: SarvamEndpoint,
+  init: RequestInit | (() => RequestInit),
 ): Promise<Response> {
   const apiKey = process.env.SARVAM_API_KEY?.trim();
   if (!apiKey) {
@@ -78,7 +82,8 @@ export async function sarvamFetch(
 
   for (let attempt = 0; attempt < 2; attempt += 1) {
     try {
-      return await requestOnce(endpoint, init, apiKey);
+      const requestInit = typeof init === "function" ? init() : init;
+      return await requestOnce(endpoint, requestInit, apiKey);
     } catch (error) {
       if (!(error instanceof SarvamApiError) || !error.retryable || attempt === 1) {
         throw error;

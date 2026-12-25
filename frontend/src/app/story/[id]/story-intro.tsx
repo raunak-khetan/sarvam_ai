@@ -4,6 +4,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useSyncExternalStore } from "react";
+import AudioButton from "@/components/AudioButton";
+import { speakableFileName } from "@/lib/content";
 import {
   getLearnerProfileSnapshot,
   getServerLearnerProfileSnapshot,
@@ -15,6 +17,34 @@ import type { Story } from "@/lib/types";
 type StoryIntroProps = {
   story: Story;
 };
+
+const introCopy = {
+  en: {
+    back: "Back to your journey",
+    backShort: "Back to my journey",
+    storyLabel: (order: number) => `Story ${String(order).padStart(2, "0")}`,
+    start: "Let's learn the words",
+    hearIntro: "Hear Dadi's intro",
+    gettingVoice: "Getting Dadi's voice",
+    playing: "Playing",
+    voiceError: "Dadi's voice did not play. Please try again.",
+    reviewWithPhrases: "The words in this story are still being checked by a Gujarati speaker.",
+    reviewPending:
+      "Gujarati lesson phrases are being prepared for fluent-speaker review. No unreviewed Gujarati teaching content is shown here.",
+  },
+  hi: {
+    back: "अपनी यात्रा पर वापस",
+    backShort: "मेरी यात्रा पर वापस",
+    storyLabel: (order: number) => `कहानी ${String(order).padStart(2, "0")}`,
+    start: "चलो शब्द सीखें",
+    hearIntro: "दादी की बात सुनो",
+    gettingVoice: "दादी की आवाज़ आ रही है",
+    playing: "चल रहा है",
+    voiceError: "दादी की आवाज़ नहीं चली। फिर से कोशिश करो।",
+    reviewWithPhrases: "इस कहानी के शब्द अभी एक गुजराती जानने वाले व्यक्ति जाँच रहे हैं।",
+    reviewPending: "इस कहानी के शब्द अभी जाँच के लिए तैयार किए जा रहे हैं।",
+  },
+} as const;
 
 export default function StoryIntro({ story }: StoryIntroProps) {
   const router = useRouter();
@@ -34,6 +64,9 @@ export default function StoryIntro({ story }: StoryIntroProps) {
   }
 
   const language = profile.supportLanguage;
+  const text = introCopy[language];
+  const introContentId = `${story.id}:intro`;
+  const hasIntroAudio = Boolean(story.intro.gujarati.trim());
 
   return (
     <main className="story-intro-shell">
@@ -42,7 +75,7 @@ export default function StoryIntro({ story }: StoryIntroProps) {
           <span className="wordmark-mark" aria-hidden="true">✳</span>
           <span>apni boli</span>
         </Link>
-        <Link className="settings-link" href="/journey">Back to your journey</Link>
+        <Link className="settings-link" href="/journey">{text.back}</Link>
       </header>
 
       <section className="story-intro-layout" aria-labelledby="story-intro-title">
@@ -56,22 +89,40 @@ export default function StoryIntro({ story }: StoryIntroProps) {
         </div>
 
         <div className="story-intro-copy">
-          <p className="eyebrow">Story {String(story.order).padStart(2, "0")} · Kite festival</p>
+          <p className="eyebrow">{text.storyLabel(story.order)}</p>
           <h1 id="story-intro-title">{story.title[language]}</h1>
           <p className="story-intro-description">{story.description[language]}</p>
           <div className="story-intro-guide">
             <span className="guide-sparkle" aria-hidden="true">✳</span>
             <p>{story.intro.support[language]}</p>
           </div>
+          {hasIntroAudio && (
+            <div className="story-intro-audio">
+              <AudioButton
+                contentId={introContentId}
+                fileName={speakableFileName(introContentId)}
+                label={text.hearIntro}
+                busyLabel={text.gettingVoice}
+                playingLabel={text.playing}
+                errorLabel={text.voiceError}
+              />
+            </div>
+          )}
           {!story.reviewed && (
             <p className="story-review-note" role="status">
-              Gujarati lesson phrases are being prepared for fluent-speaker review. No unreviewed
-              Gujarati teaching content is shown here.
+              {story.phrases.length > 0 ? text.reviewWithPhrases : text.reviewPending}
             </p>
           )}
-          <Link className="button app-primary-button story-intro-return" href="/journey">
-            Back to my journey <span aria-hidden="true">→</span>
-          </Link>
+          <div className="story-intro-actions">
+            {story.phrases.length > 0 && (
+              <Link className="button app-primary-button story-intro-return" href={`/story/${story.id}/learn`}>
+                {text.start} <span aria-hidden="true">→</span>
+              </Link>
+            )}
+            <Link className="story-intro-back" href="/journey">
+              {text.backShort}
+            </Link>
+          </div>
         </div>
       </section>
     </main>

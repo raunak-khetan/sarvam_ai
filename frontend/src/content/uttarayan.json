@@ -16,7 +16,50 @@
       "hi": "छतों पर रंग-बिरंगी पतंगें छाई हैं। दादी उत्तरायण की खुशियाँ आपके साथ बाँटने के लिए तैयार हैं।"
     }
   },
-  "phrases": [],
+  "phrases": [
+    {
+      "id": "phrase-1",
+      "gujarati": "પતંગ",
+      "transliteration": "patang",
+      "meaning": {
+        "en": "kite",
+        "hi": "पतंग"
+      },
+      "usage": "આ પતંગ છે.",
+      "usageMeaning": {
+        "en": "This is a kite.",
+        "hi": "यह एक पतंग है।"
+      }
+    },
+    {
+      "id": "phrase-2",
+      "gujarati": "દોરી",
+      "transliteration": "dori",
+      "meaning": {
+        "en": "kite string",
+        "hi": "पतंग की डोरी"
+      },
+      "usage": "આ પતંગની દોરી છે.",
+      "usageMeaning": {
+        "en": "This is the kite string.",
+        "hi": "यह पतंग की डोरी है।"
+      }
+    },
+    {
+      "id": "phrase-3",
+      "gujarati": "ચાલ, જઈએ",
+      "transliteration": "chal, jaiye",
+      "meaning": {
+        "en": "Come, let's go",
+        "hi": "चलो, चलें"
+      },
+      "usage": "ચાલ, પતંગ ઉડાડવા જઈએ.",
+      "usageMeaning": {
+        "en": "Come, let's go fly a kite.",
+        "hi": "चलो, पतंग उड़ाने चलें।"
+      }
+    }
+  ],
   "challenges": [],
   "reviewed": false
 }

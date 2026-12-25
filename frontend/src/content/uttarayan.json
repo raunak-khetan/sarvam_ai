@@ -1,0 +1,22 @@
+{
+  "id": "uttarayan",
+  "order": 1,
+  "title": {
+    "en": "Uttarayan",
+    "hi": "उत्तरायण"
+  },
+  "description": {
+    "en": "A kite-flying festival brings family together beneath Gujarat's winter sky.",
+    "hi": "गुजरात की सर्दियों में पतंगों का त्योहार परिवार को खुले आसमान के नीचे साथ लाता है।"
+  },
+  "intro": {
+    "gujarati": "",
+    "support": {
+      "en": "The rooftops are bright with kites. Dadi is ready to share the joy of Uttarayan with you.",
+      "hi": "छतों पर रंग-बिरंगी पतंगें छाई हैं। दादी उत्तरायण की खुशियाँ आपके साथ बाँटने के लिए तैयार हैं।"
+    }
+  },
+  "phrases": [],
+  "challenges": [],
+  "reviewed": false
+}

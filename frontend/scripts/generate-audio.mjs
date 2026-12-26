@@ -2,7 +2,9 @@ import { readFileSync } from "node:fs";
 import { access, mkdir, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import familyDinner from "../src/content/family-dinner.json" with { type: "json" };
 import uttarayan from "../src/content/uttarayan.json" with { type: "json" };
+import visitingDadi from "../src/content/visiting-dadi.json" with { type: "json" };
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const audioDir = resolve(root, "public", "audio");
@@ -41,6 +43,9 @@ function speakableLines(story) {
   for (const phrase of story.phrases) {
     add(`${story.id}:${phrase.id}`, phrase.gujarati);
     add(`${story.id}:${phrase.id}:usage`, phrase.usage);
+  }
+  for (const challenge of story.challenges ?? []) {
+    add(`${story.id}:${challenge.id}`, challenge.promptGujarati);
   }
   return lines;
 }
@@ -99,7 +104,11 @@ async function synthesize(text) {
 loadEnv(".env.local");
 loadEnv(".env");
 
-const lines = speakableLines(uttarayan);
+const lines = [
+  ...speakableLines(uttarayan),
+  ...speakableLines(familyDinner),
+  ...speakableLines(visitingDadi),
+];
 if (lines.length === 0) {
   console.error("No Gujarati lines are ready to speak.");
   process.exit(1);

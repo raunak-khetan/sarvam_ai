@@ -1,3 +1,4 @@
+import { checkRateLimit, clientKey } from "@/lib/rate-limit";
 import { SarvamApiError } from "@/lib/sarvam/client";
 import { transcribeGujarati } from "@/lib/sarvam/stt";
 
@@ -36,6 +37,14 @@ function fileExtension(mimeType: string): string {
 }
 
 export async function POST(request: Request) {
+  const rate = checkRateLimit(clientKey(request, "stt"), 30, 60_000);
+  if (!rate.allowed) {
+    return Response.json(
+      { error: "Dadi needs a quick breather. Try again in a moment." },
+      { status: 429, headers: { "Retry-After": String(rate.retryAfterSeconds) } },
+    );
+  }
+
   let form: FormData;
   try {
     form = await request.formData();

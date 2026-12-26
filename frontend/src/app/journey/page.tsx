@@ -4,47 +4,51 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useSyncExternalStore } from "react";
-import { uttarayanStory } from "@/lib/content";
+import {
+  allStories,
+  familyDinnerStory,
+  orderedStoryIds,
+  uttarayanStory,
+  visitingDadiStory,
+} from "@/lib/content";
 import {
   getLearnerProfileSnapshot,
   getServerLearnerProfileSnapshot,
   parseLearnerProfile,
   subscribeToLearnerProfile,
 } from "@/lib/learner";
+import {
+  getProgressSnapshot,
+  getServerProgressSnapshot,
+  isStoryUnlocked,
+  parseProgress,
+  subscribeToProgress,
+} from "@/lib/progress";
 
-const stories = [
+const storyCards = [
   {
-    id: uttarayanStory.id,
+    story: uttarayanStory,
     number: "01",
-    title: uttarayanStory.title.en,
     subtitle: "Let’s fly a kite",
-    description: uttarayanStory.description.en,
     label: "Kite festival",
     art: "story-art--kite",
     image: "/kite.png",
-    available: true,
   },
   {
-    id: "family-dinner",
+    story: familyDinnerStory,
     number: "02",
-    title: "Family dinner",
     subtitle: "Around the table",
-    description: "Find the words to ask, share, and join in around the dinner table.",
     label: "At home",
     art: "story-art--dinner",
     image: "/dish.png",
-    available: false,
   },
   {
-    id: "visiting-dadi",
+    story: visitingDadiStory,
     number: "03",
-    title: "Visiting Dadi",
     subtitle: "A visit with family",
-    description: "Practice the little conversations that help family feel closer.",
     label: "With family",
     art: "story-art--visit",
     image: "/gate.png",
-    available: false,
   },
 ];
 
@@ -55,7 +59,13 @@ export default function JourneyPage() {
     getLearnerProfileSnapshot,
     getServerLearnerProfileSnapshot,
   );
+  const savedProgressData = useSyncExternalStore(
+    subscribeToProgress,
+    getProgressSnapshot,
+    getServerProgressSnapshot,
+  );
   const profile = parseLearnerProfile(savedProfileData);
+  const progress = parseProgress(savedProgressData);
   const hasProfile = profile !== null;
 
   useEffect(() => {
@@ -71,6 +81,15 @@ export default function JourneyPage() {
     profile.level === "beginner"
       ? "Starting fresh"
       : "Building speaking confidence";
+  const language = profile.supportLanguage;
+  const completedCount = progress.completedStories.length;
+  const progressPercent = Math.round((completedCount / storyCards.length) * 100);
+  const phrasesPracticed = allStories
+    .filter((story) => progress.completedStories.includes(story.id))
+    .reduce((sum, story) => sum + story.phrases.length, 0);
+  const storiesReadyCount = storyCards.filter(({ story }) =>
+    isStoryUnlocked(story.order, progress, orderedStoryIds),
+  ).length;
 
   return (
     <main className="app-shell journey-shell">
@@ -111,15 +130,15 @@ export default function JourneyPage() {
             <p className="eyebrow">Little steps add up</p>
             <h2>Your learning path</h2>
           </div>
-          <span className="progress-count">0 of 3 stories completed</span>
+          <span className="progress-count">{completedCount} of {storyCards.length} stories completed</span>
         </div>
-        <div className="progress-track" aria-label="0 percent complete">
-          <span />
+        <div className="progress-track" aria-label={`${progressPercent} percent complete`}>
+          <span style={{ width: `${progressPercent}%` }} />
         </div>
         <div className="progress-stats">
-          <div><strong>0</strong><span>Stories completed</span></div>
-          <div><strong>0</strong><span>Phrases practiced</span></div>
-          <div><strong>1</strong><span>Story ready for you</span></div>
+          <div><strong>{completedCount}</strong><span>Stories completed</span></div>
+          <div><strong>{phrasesPracticed}</strong><span>Phrases practiced</span></div>
+          <div><strong>{storiesReadyCount}</strong><span>{storiesReadyCount === 1 ? "Story unlocked" : "Stories unlocked"}</span></div>
         </div>
       </section>
 
@@ -132,46 +151,54 @@ export default function JourneyPage() {
           <span className="journey-language-pill"><span aria-hidden="true">✳</span> First language: Gujarati</span>
         </div>
         <div className="journey-story-grid">
-          {stories.map((story) => (
-            <article
-              className={`journey-story-card ${story.available ? "journey-story-card--available" : "journey-story-card--locked"}`}
-              key={story.number}
-            >
-              <div className={`story-art ${story.art}`}>
-                <Image
-                  className="story-illustration"
-                  src={story.image}
-                  alt=""
-                  width={1024}
-                  height={1024}
-                  aria-hidden="true"
-                />
-                <span className="story-art-number" aria-hidden="true">{story.number}</span>
-                {!story.available && <span className="locked-icon" aria-hidden="true">⌑</span>}
-              </div>
-              <div className="journey-story-copy">
-                <div className="journey-story-meta">
-                  <span className="story-label">{story.label}</span>
-                  {story.available ? (
-                    <span className="available-badge">Ready</span>
+          {storyCards.map((card) => {
+            const { story } = card;
+            const unlocked = isStoryUnlocked(story.order, progress, orderedStoryIds);
+            const completed = progress.completedStories.includes(story.id);
+            return (
+              <article
+                className={`journey-story-card ${unlocked ? "journey-story-card--available" : "journey-story-card--locked"}`}
+                key={card.number}
+              >
+                <div className={`story-art ${card.art}`}>
+                  <Image
+                    className="story-illustration"
+                    src={card.image}
+                    alt=""
+                    width={1024}
+                    height={1024}
+                    aria-hidden="true"
+                  />
+                  <span className="story-art-number" aria-hidden="true">{card.number}</span>
+                  {!unlocked && <span className="locked-icon" aria-hidden="true">⌑</span>}
+                </div>
+                <div className="journey-story-copy">
+                  <div className="journey-story-meta">
+                    <span className="story-label">{card.label}</span>
+                    {completed ? (
+                      <span className="available-badge">Completed ✓</span>
+                    ) : unlocked ? (
+                      <span className="available-badge">Unlocked</span>
+                    ) : (
+                      <span className="locked-badge">Locked</span>
+                    )}
+                  </div>
+                  <h3>{story.title[language]}</h3>
+                  <p className="story-subtitle">{card.subtitle}</p>
+                  <p>{story.description[language]}</p>
+                  {unlocked ? (
+                    <Link className="first-story-note" href={`/story/${story.id}`}>
+                      <span aria-hidden="true">✦</span>
+                      {completed ? "Replay this story" : "Open story"}{" "}
+                      <span className="story-link-arrow" aria-hidden="true">→</span>
+                    </Link>
                   ) : (
-                    <span className="locked-badge">Locked</span>
+                    <p className="unlock-note">Complete the story before this one to unlock it.</p>
                   )}
                 </div>
-                <h3>{story.title}</h3>
-                <p className="story-subtitle">{story.subtitle}</p>
-                <p>{story.description}</p>
-                {story.available ? (
-                  <Link className="first-story-note" href={`/story/${story.id}`}>
-                    <span aria-hidden="true">✦</span>
-                    Open your first story <span className="story-link-arrow" aria-hidden="true">→</span>
-                  </Link>
-                ) : (
-                  <p className="unlock-note">Complete the story before this one to unlock it.</p>
-                )}
-              </div>
-            </article>
-          ))}
+              </article>
+            );
+          })}
         </div>
       </section>
 

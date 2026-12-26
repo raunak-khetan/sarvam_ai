@@ -1,0 +1,71 @@
+import { getChallengeById } from "@/lib/content";
+import { evaluateChallenge } from "@/lib/evaluate";
+import { checkRateLimit, clientKey } from "@/lib/rate-limit";
+import { askSarvamEvaluator } from "@/lib/sarvam/evaluate-model";
+import type { SupportLanguage } from "@/lib/types";
+
+export const runtime = "nodejs";
+
+export async function POST(request: Request) {
+  const rate = checkRateLimit(clientKey(request, "evaluate"), 30, 60_000);
+  if (!rate.allowed) {
+    return Response.json(
+      { error: "Dadi needs a quick breather. Try again in a moment." },
+      { status: 429, headers: { "Retry-After": String(rate.retryAfterSeconds) } },
+    );
+  }
+  let body: unknown;
+  try {
+    body = await request.json();
+  } catch {
+    return Response.json({ error: "Invalid evaluation request." }, { status: 400 });
+  }
+
+  if (typeof body !== "object" || body === null) {
+    return Response.json({ error: "Invalid evaluation request." }, { status: 400 });
+  }
+
+  const payload = body as {
+    storyId?: unknown;
+    challengeId?: unknown;
+    transcript?: unknown;
+    supportLanguage?: unknown;
+    attempt?: unknown;
+  };
+
+  if (
+    typeof payload.storyId !== "string" ||
+    typeof payload.challengeId !== "string" ||
+    typeof payload.transcript !== "string"
+  ) {
+    return Response.json({ error: "Missing challenge details." }, { status: 400 });
+  }
+
+  if (payload.transcript.length > 500) {
+    return Response.json({ error: "That answer is too long. Try a short phrase." }, { status: 400 });
+  }
+
+  const found = getChallengeById(payload.storyId, payload.challengeId);
+  if (!found) {
+    return Response.json({ error: "Challenge not found." }, { status: 404 });
+  }
+
+  const supportLanguage: SupportLanguage = payload.supportLanguage === "hi" ? "hi" : "en";
+  const attempt =
+    typeof payload.attempt === "number" && Number.isFinite(payload.attempt) && payload.attempt >= 0
+      ? Math.floor(payload.attempt)
+      : 0;
+
+  const result = await evaluateChallenge(
+    {
+      story: found.story,
+      challenge: found.challenge,
+      transcript: payload.transcript,
+      supportLanguage,
+      attempt,
+    },
+    askSarvamEvaluator,
+  );
+
+  return Response.json(result);
+}

@@ -2120,6 +2120,226 @@ a {
   }
 }
 
+/* Phase 3: Speak to Unlock, FeedbackPanel, and Story Complete */
+
+.speak-visual {
+  margin-top: 18px;
+  display: flex;
+  justify-content: center;
+}
+
+.speak-visual img {
+  width: 140px;
+  height: 140px;
+  border-radius: 24px;
+  border: 3px solid #fff0d6;
+  background: #fff9ee;
+  object-fit: cover;
+  box-shadow: 0 10px 26px rgb(32 44 89 / 10%);
+}
+
+.speak-prompt-box {
+  margin-top: 18px;
+  padding: 20px;
+  border: 2px dashed #e7dcc8;
+  border-radius: 22px;
+  background: #fffdf7;
+  text-align: center;
+}
+
+.feedback-panel {
+  margin-top: 22px;
+  padding: 22px;
+  border-radius: 22px;
+  display: grid;
+  gap: 10px;
+}
+
+.feedback-panel--evaluating {
+  border: 2px solid #d5dcfa;
+  background: #f5f7ff;
+  color: var(--ink);
+  text-align: center;
+}
+
+.feedback-panel--success {
+  border: 2px solid #9bdcb3;
+  background: #eefaf2;
+  color: #1f5c35;
+}
+
+.feedback-panel--retry {
+  border: 2px solid #f4c686;
+  background: #fff9eb;
+  color: #6b4514;
+}
+
+.feedback-panel--help {
+  border: 2px solid #c9cff7;
+  background: #f4f6ff;
+  color: var(--ink);
+}
+
+.feedback-title,
+.feedback-badge {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 900;
+}
+
+.gujarati-inline {
+  font-family: var(--font-gujarati), "Noto Sans Gujarati", sans-serif;
+}
+
+.feedback-support,
+.feedback-transcript,
+.feedback-hint,
+.feedback-retry-note {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+.feedback-actions {
+  margin-top: 6px;
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+}
+
+.complete-card {
+  display: grid;
+  gap: 24px;
+}
+
+.complete-hero {
+  text-align: center;
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+}
+
+.complete-hero img {
+  border-radius: 50%;
+  border: 4px solid #fff0d6;
+  background: #fff9ee;
+  box-shadow: 0 12px 28px rgb(32 44 89 / 12%);
+}
+
+.complete-hero h1 {
+  margin: 0;
+  color: var(--ink);
+  font-size: clamp(32px, 5vw, 46px);
+  font-weight: 900;
+  letter-spacing: -0.05em;
+}
+
+.complete-subtitle {
+  max-width: 480px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+.complete-unlock-pill {
+  margin: 6px 0 0;
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: #eefaf2;
+  border: 1px solid #b6e3c6;
+  color: #1f5c35;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.complete-phrases h2 {
+  margin: 0 0 12px;
+  color: var(--ink);
+  font-size: 18px;
+  font-weight: 900;
+}
+
+.complete-phrases ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 10px;
+}
+
+.complete-phrases li {
+  padding: 14px 18px;
+  border-radius: 16px;
+  border: 1px solid #ebe8df;
+  background: #fffdf7;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.complete-phrases li strong {
+  font-family: var(--font-gujarati), "Noto Sans Gujarati", sans-serif;
+  font-size: 22px;
+  color: var(--ink);
+}
+
+.complete-phrases li span {
+  color: var(--blue-dark);
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.complete-phrases li em {
+  margin-left: auto;
+  font-style: normal;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.complete-take-home {
+  padding: 22px;
+  border-radius: 22px;
+  border: 2px dashed #cfd7fb;
+  background: #f5f7ff;
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  gap: 10px;
+}
+
+.complete-take-home p {
+  margin: 0;
+}
+
+.complete-take-home-meaning {
+  color: var(--muted);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.demo-mode-box {
+  margin-top: 20px;
+  padding: 14px 18px;
+  border-radius: 18px;
+  border: 1px dashed #d3d7ec;
+  background: #f8f9ff;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.demo-mode-label {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
 @media (max-width: 760px) {
   .site-frame {
     width: 100%;

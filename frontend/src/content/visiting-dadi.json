@@ -1,0 +1,125 @@
+{
+  "id": "visiting-dadi",
+  "order": 3,
+  "title": {
+    "en": "Visiting Dadi",
+    "hi": "दादी से मिलना"
+  },
+  "description": {
+    "en": "Practice a short three-part conversation that brings everything together.",
+    "hi": "तीन हिस्सों की एक छोटी बातचीत का अभ्यास करो जो सब कुछ जोड़ती है।"
+  },
+  "intro": {
+    "gujarati": "",
+    "support": {
+      "en": "You're visiting Dadi at her home! Use your greetings and earlier phrases in a real 3-turn chat.",
+      "hi": "तुम दादी के घर आए हो! अपनी पिछली बातों और अभिवादन का इस्तेमाल करके 3 हिस्सों की बातचीत करो।"
+    }
+  },
+  "phrases": [
+    {
+      "id": "phrase-1",
+      "gujarati": "નમસ્તે",
+      "transliteration": "namaste",
+      "meaning": {
+        "en": "Hello",
+        "hi": "नमस्ते"
+      },
+      "usage": "નમસ્તે દાદી!",
+      "usageMeaning": {
+        "en": "Hello Dadi!",
+        "hi": "नमस्ते दादी!"
+      }
+    },
+    {
+      "id": "phrase-2",
+      "gujarati": "કેમ છો?",
+      "transliteration": "kem cho?",
+      "meaning": {
+        "en": "How are you?",
+        "hi": "कैसे हो?"
+      },
+      "usage": "દાદી, કેમ છો?",
+      "usageMeaning": {
+        "en": "Dadi, how are you?",
+        "hi": "दादी, कैसी हैं?"
+      }
+    },
+    {
+      "id": "phrase-3",
+      "gujarati": "હું મજામાં છું",
+      "transliteration": "hun majaama chhun",
+      "meaning": {
+        "en": "I am doing well",
+        "hi": "मैं ठीक हूँ"
+      },
+      "usage": "હું મજામાં છું, આભાર!",
+      "usageMeaning": {
+        "en": "I am doing well, thank you!",
+        "hi": "मैं ठीक हूँ, धन्यवाद!"
+      }
+    }
+  ],
+  "challenges": [
+    {
+      "id": "challenge-1",
+      "promptGujarati": "નમસ્તે! આવો, અંદર આવો.",
+      "promptSupport": {
+        "en": "Turn 1 of 3: Dadi welcomes you at the door! Greet her back in Gujarati.",
+        "hi": "बातचीत 1 / 3: दादी दरवाज़े पर स्वागत कर रही हैं! गुजराती में नमस्ते बोलो।"
+      },
+      "targetPhraseIds": ["phrase-1"],
+      "acceptedAnswers": ["નમસ્તે", "નમસ્તે દાદી", "namaste", "namaste dadi"],
+      "expectedMeaning": "The learner greets Dadi with Hello / Namaste in Gujarati.",
+      "hint": {
+        "en": "Say: નમસ્તે (namaste) or નમસ્તે દાદી.",
+        "hi": "बोलो: નમસ્તે (namaste) या નમસ્તે દાદી।"
+      }
+    },
+    {
+      "id": "challenge-2",
+      "promptGujarati": "કેમ છો?",
+      "promptSupport": {
+        "en": "Turn 2 of 3: Dadi asks how you are doing! Reply in Gujarati: 'I am doing well.'",
+        "hi": "बातचीत 2 / 3: दादी पूछ रही हैं कि आप कैसे हो! गुजराती में बोलो: 'मैं ठीक हूँ।'"
+      },
+      "targetPhraseIds": ["phrase-3"],
+      "acceptedAnswers": [
+        "હું મજામાં છું",
+        "મજામાં છું",
+        "હું મજામાં છું, આભાર",
+        "hun majaama chhun",
+        "majaama"
+      ],
+      "expectedMeaning": "The learner answers that they are doing well in Gujarati (હું મજામાં છું).",
+      "hint": {
+        "en": "Say: હું મજામાં છું (hun majaama chhun).",
+        "hi": "बोलो: હું મજામાં છું (hun majaama chhun)।"
+      }
+    },
+    {
+      "id": "challenge-3",
+      "promptGujarati": "તમને શું જોઈએ છે — પાણી કે પતંગ?",
+      "promptSupport": {
+        "en": "Turn 3 of 3: Dadi asks what you'd like — water or a kite! Answer using a phrase from earlier stories.",
+        "hi": "बातचीत 3 / 3: दादी पूछती हैं तुम्हें क्या चाहिए — पानी या पतंग! पिछली कहानियों के शब्दों में जवाब दो।"
+      },
+      "targetPhraseIds": ["phrase-3"],
+      "acceptedAnswers": [
+        "પાણી આપો ને",
+        "મને પાણી આપો ને",
+        "પતંગ",
+        "મને ભૂખ લાગી છે",
+        "આભાર",
+        "paani aapo ne",
+        "patang"
+      ],
+      "expectedMeaning": "The learner answers Dadi using a phrase learned in earlier stories (such as asking for water, a kite, or saying thank you).",
+      "hint": {
+        "en": "Try 'પાણી આપો ને' (water please) or 'પતંગ' (kite)!",
+        "hi": "'પાણી આપો ને' या 'પતંગ' बोलकर देखो!"
+      }
+    }
+  ],
+  "reviewed": false
+}

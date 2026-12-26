@@ -60,6 +60,44 @@
       }
     }
   ],
-  "challenges": [],
+  "challenges": [
+    {
+      "id": "challenge-1",
+      "promptGujarati": "આને ગુજરાતીમાં શું કહે છે?",
+      "promptSupport": {
+        "en": "Look at the picture. What is this called in Gujarati?",
+        "hi": "तस्वीर देखो। इसे गुजराती में क्या कहते हैं?"
+      },
+      "targetPhraseIds": ["phrase-1"],
+      "acceptedAnswers": ["પતંગ", "patang", "આ પતંગ છે", "aa patang che"],
+      "expectedMeaning": "The learner says the Gujarati word for kite (પતંગ / patang).",
+      "hint": {
+        "en": "It starts with 'pa' — પતંગ (patang).",
+        "hi": "यह 'प' से शुरू होता है — પતંગ (patang)।"
+      }
+    },
+    {
+      "id": "challenge-2",
+      "promptGujarati": "ચાલો, પતંગ ઉડાડવા જઈએ?",
+      "promptSupport": {
+        "en": "Dadi is inviting you to fly a kite! Say 'Come, let's go' in Gujarati.",
+        "hi": "दादी तुम्हें पतंग उड़ाने बुला रही हैं! गुजराती में 'चलो, चलें' बोलो।"
+      },
+      "targetPhraseIds": ["phrase-3"],
+      "acceptedAnswers": [
+        "ચાલ, જઈએ",
+        "ચાલ જઈએ",
+        "ચાલો જઈએ",
+        "ચાલ, પતંગ ઉડાડવા જઈએ",
+        "chal jaiye",
+        "chal, jaiye"
+      ],
+      "expectedMeaning": "The learner invites or agrees to go fly a kite in Gujarati (ચાલ, જઈએ / chal, jaiye).",
+      "hint": {
+        "en": "Try saying: ચાલ, જઈએ (chal, jaiye).",
+        "hi": "ऐसे बोलकर देखो: ચાલ, જઈએ (chal, jaiye)।"
+      }
+    }
+  ],
   "reviewed": false
 }

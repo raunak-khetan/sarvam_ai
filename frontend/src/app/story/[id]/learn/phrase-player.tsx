@@ -6,13 +6,20 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import AudioButton from "@/components/AudioButton";
 import MicButton from "@/components/MicButton";
-import { phraseLessonItems } from "@/lib/content";
+import { orderedStoryIds, phraseLessonItems } from "@/lib/content";
 import {
   getLearnerProfileSnapshot,
   getServerLearnerProfileSnapshot,
   parseLearnerProfile,
   subscribeToLearnerProfile,
 } from "@/lib/learner";
+import {
+  getProgressSnapshot,
+  getServerProgressSnapshot,
+  isStoryUnlocked,
+  parseProgress,
+  subscribeToProgress,
+} from "@/lib/progress";
 import { useRecorder } from "@/lib/useRecorder";
 import type { Story, SupportLanguage } from "@/lib/types";
 
@@ -55,7 +62,8 @@ const copy = {
     previous: "Previous word",
     next: "Next word",
     done: "Back to my journey",
-    doneNote: "You practiced every word. The speaking game comes next.",
+    goSpeak: "Speak to unlock",
+    doneNote: "You practiced every word. Next, Dadi has a speaking challenge for you!",
     review: "A Gujarati speaker is still checking these words.",
     listening: (seconds: number) => `Listening. ${seconds} seconds left. Tap to stop.`,
   },
@@ -91,7 +99,8 @@ const copy = {
     previous: "पिछला शब्द",
     next: "अगला शब्द",
     done: "मेरी यात्रा पर वापस",
-    doneNote: "तुमने हर शब्द का अभ्यास किया। बोलने का खेल आगे आएगा।",
+    goSpeak: "बोलकर अनलॉक करें",
+    doneNote: "तुमने हर शब्द का अभ्यास किया। अब दादी के साथ बोलने की चुनौती है!",
     review: "ये शब्द अभी एक गुजराती जानने वाले व्यक्ति जाँच रहे हैं।",
     listening: (seconds: number) => `सुन रहे हैं। ${seconds} सेकंड बाकी। रोकने के लिए दबाओ।`,
   },
@@ -104,7 +113,14 @@ export default function PhrasePlayer({ story }: PhrasePlayerProps) {
     getLearnerProfileSnapshot,
     getServerLearnerProfileSnapshot,
   );
+  const savedProgressData = useSyncExternalStore(
+    subscribeToProgress,
+    getProgressSnapshot,
+    getServerProgressSnapshot,
+  );
   const profile = parseLearnerProfile(savedProfileData);
+  const progress = parseProgress(savedProgressData);
+  const unlocked = isStoryUnlocked(story.order, progress, orderedStoryIds);
   const phrases = phraseLessonItems(story);
   const [index, setIndex] = useState(0);
   const [textChoice, setTextChoice] = useState<boolean | null>(null);
@@ -121,8 +137,14 @@ export default function PhrasePlayer({ story }: PhrasePlayerProps) {
   const textVisible = textChoice === null ? isBeginner : textChoice;
 
   useEffect(() => {
-    if (!profile) router.replace("/onboarding");
-  }, [profile, router]);
+    if (!profile) {
+      router.replace("/onboarding");
+      return;
+    }
+    if (!unlocked) {
+      router.replace("/journey");
+    }
+  }, [profile, router, unlocked]);
 
   useEffect(() => {
     if (firstRender.current) {
@@ -203,7 +225,7 @@ export default function PhrasePlayer({ story }: PhrasePlayerProps) {
 
   const recorder = useRecorder(handleClip);
 
-  if (!profile || !phrase) {
+  if (!profile || !unlocked || !phrase) {
     return (
       <main className="app-shell app-loading" aria-live="polite">
         Getting your words ready…
@@ -429,6 +451,10 @@ export default function PhrasePlayer({ story }: PhrasePlayerProps) {
             <button type="button" className="button app-primary-button learn-next" onClick={() => goTo(index + 1)}>
               {text.next} <span aria-hidden="true">→</span>
             </button>
+          ) : story.challenges.length > 0 ? (
+            <Link className="button app-primary-button learn-next" href={`/story/${story.id}/speak`}>
+              {text.goSpeak} <span aria-hidden="true">→</span>
+            </Link>
           ) : (
             <Link className="button app-primary-button learn-next" href="/journey">
               {text.done} <span aria-hidden="true">→</span>

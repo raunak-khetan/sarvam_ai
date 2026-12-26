@@ -1,0 +1,107 @@
+{
+  "id": "family-dinner",
+  "order": 2,
+  "title": {
+    "en": "Family Dinner",
+    "hi": "परिवार का खाना"
+  },
+  "description": {
+    "en": "Find the words to ask, share, and join in around the dinner table.",
+    "hi": "खाने की मेज़ पर माँगने, बाँटने और बातचीत करने के शब्द सीखो।"
+  },
+  "intro": {
+    "gujarati": "",
+    "support": {
+      "en": "Dinner is almost ready! Dadi wants to teach you a few warm Gujarati phrases for the table.",
+      "hi": "खाना लगभग तैयार है! दादी आपको खाने की मेज़ के कुछ प्यारे गुजराती शब्द सिखाना चाहती हैं।"
+    }
+  },
+  "phrases": [
+    {
+      "id": "phrase-1",
+      "gujarati": "મને ભૂખ લાગી છે",
+      "transliteration": "mane bhookh laagi che",
+      "meaning": {
+        "en": "I am hungry",
+        "hi": "मुझे भूख लगी है"
+      },
+      "usage": "દાદી, મને ભૂખ લાગી છે.",
+      "usageMeaning": {
+        "en": "Dadi, I am hungry.",
+        "hi": "दादी, मुझे भूख लगी है।"
+      }
+    },
+    {
+      "id": "phrase-2",
+      "gujarati": "પાણી આપો ને",
+      "transliteration": "paani aapo ne",
+      "meaning": {
+        "en": "Please give me water",
+        "hi": "कृपया पानी दीजिए"
+      },
+      "usage": "મને પાણી આપો ને.",
+      "usageMeaning": {
+        "en": "Please give me water.",
+        "hi": "मुझे पानी दीजिए।"
+      }
+    },
+    {
+      "id": "phrase-3",
+      "gujarati": "આભાર",
+      "transliteration": "aabhaar",
+      "meaning": {
+        "en": "Thank you",
+        "hi": "धन्यवाद"
+      },
+      "usage": "જમવા માટે આભાર!",
+      "usageMeaning": {
+        "en": "Thank you for the meal!",
+        "hi": "खाने के लिए धन्यवाद!"
+      }
+    }
+  ],
+  "challenges": [
+    {
+      "id": "challenge-1",
+      "promptGujarati": "પાણી માંગવા માટે શું કહેવાય?",
+      "promptSupport": {
+        "en": "You are thirsty at the dinner table. How do you politely ask for water in Gujarati?",
+        "hi": "खाने की मेज़ पर तुम्हें प्यास लगी है। गुजराती में प्यार से पानी कैसे माँगोगे?"
+      },
+      "targetPhraseIds": ["phrase-2"],
+      "acceptedAnswers": [
+        "પાણી આપો ને",
+        "મને પાણી આપો ને",
+        "પાણી આપો",
+        "paani aapo ne",
+        "mane paani aapo ne"
+      ],
+      "expectedMeaning": "The learner politely asks for water in Gujarati (પાણી આપો ને).",
+      "hint": {
+        "en": "Try saying: પાણી આપો ને (paani aapo ne).",
+        "hi": "ऐसे बोलकर देखो: પાણી આપો ને (paani aapo ne)।"
+      }
+    },
+    {
+      "id": "challenge-2",
+      "promptGujarati": "શું તમને ભૂખ લાગી છે?",
+      "promptSupport": {
+        "en": "Dadi asks if you are hungry! Answer her in Gujarati: 'I am hungry.'",
+        "hi": "दादी पूछ रही हैं कि क्या तुम्हें भूख लगी है! गुजराती में जवाब दो: 'मुझे भूख लगी है।'"
+      },
+      "targetPhraseIds": ["phrase-1"],
+      "acceptedAnswers": [
+        "મને ભૂખ લાગી છે",
+        "હા, મને ભૂખ લાગી છે",
+        "દાદી, મને ભૂખ લાગી છે",
+        "mane bhookh laagi che"
+      ],
+      "expectedMeaning": "The learner tells Dadi they are hungry in Gujarati (મને ભૂખ લાગી છે).",
+      "hint": {
+        "en": "Try saying: મને ભૂખ લાગી છે (mane bhookh laagi che).",
+        "hi": "ऐसे बोलकर देखो: મને ભૂખ લાગી છે (mane bhookh laagi che)।"
+      }
+    }
+  ],
+  "reviewed": false
+}

@@ -1,6 +1,7 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { getSpeakableLine } from "@/lib/content";
+import { checkRateLimit, clientKey } from "@/lib/rate-limit";
 import { SarvamApiError } from "@/lib/sarvam/client";
 import { synthesizeGujarati } from "@/lib/sarvam/tts";
 
@@ -33,6 +34,14 @@ function voiceError(error: SarvamApiError): string {
 }
 
 export async function POST(request: Request) {
+  const rate = checkRateLimit(clientKey(request, "tts"), 40, 60_000);
+  if (!rate.allowed) {
+    return Response.json(
+      { error: "Dadi needs a quick breather. Try again in a moment." },
+      { status: 429, headers: { "Retry-After": String(rate.retryAfterSeconds) } },
+    );
+  }
+
   let requestBody: unknown;
   try {
     requestBody = await request.json();

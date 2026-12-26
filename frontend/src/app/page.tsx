@@ -202,18 +202,6 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="family-section">
-        <div className="family-mark" aria-hidden="true">✳</div>
-        <div>
-          <p className="eyebrow eyebrow-light">For the in-between generation</p>
-          <h2>For the words you<br />want to say at home.</h2>
-          <p>
-            Whether a learner is starting from scratch or understands more than they can
-            say, every lesson makes room for their own pace and their own story.
-          </p>
-          <a className="button button-light" href="/onboarding">Begin with Gujarati <span aria-hidden="true">→</span></a>
-        </div>
-      </section>
 
       <section className="faq-section" id="faq">
         <div>

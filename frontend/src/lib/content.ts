@@ -1,17 +1,30 @@
+import familyDinnerContent from "@/content/family-dinner.json";
 import uttarayanContent from "@/content/uttarayan.json";
+import visitingDadiContent from "@/content/visiting-dadi.json";
 import type { Phrase, Story } from "@/lib/types";
 
 export const uttarayanStory: Story = uttarayanContent;
+export const familyDinnerStory: Story = familyDinnerContent;
+export const visitingDadiStory: Story = visitingDadiContent;
 
-const stories = [uttarayanStory];
-const knownStoryIds = ["uttarayan", "family-dinner", "visiting-dadi"];
+export const allStories: readonly Story[] = [
+  uttarayanStory,
+  familyDinnerStory,
+  visitingDadiStory,
+];
+
+export const orderedStoryIds = allStories.map((story) => story.id);
 
 export function getStoryById(id: string): Story | null {
-  return stories.find((story) => story.id === id) ?? null;
+  return allStories.find((story) => story.id === id) ?? null;
+}
+
+export function getNextStory(story: Story): Story | null {
+  return allStories.find((item) => item.order === story.order + 1) ?? null;
 }
 
 export function isKnownStoryId(id: string): boolean {
-  return knownStoryIds.some((storyId) => storyId === id);
+  return allStories.some((story) => story.id === id);
 }
 
 export function speakableFileName(contentId: string): string {
@@ -46,12 +59,25 @@ export function listSpeakableLines(story: Story = uttarayanStory): SpeakableLine
     if (usage) lines.push(usage);
   }
 
+  for (const challenge of story.challenges) {
+    const prompt = speakableLine(`${story.id}:${challenge.id}`, challenge.promptGujarati);
+    if (prompt) lines.push(prompt);
+  }
+
   return lines;
+}
+
+export function getChallengeById(storyId: string, challengeId: string) {
+  const story = getStoryById(storyId);
+  if (!story) return null;
+  const challenge = story.challenges.find((item) => item.id === challengeId) ?? null;
+  if (!challenge) return null;
+  return { story, challenge };
 }
 
 export function getSpeakableLine(contentId: string): SpeakableLine | null {
   if (!/^[a-z0-9:-]{1,80}$/.test(contentId)) return null;
-  for (const story of stories) {
+  for (const story of allStories) {
     const match = listSpeakableLines(story).find((item) => item.contentId === contentId);
     if (match) return match;
   }

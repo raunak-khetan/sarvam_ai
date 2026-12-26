@@ -1,16 +1,19 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import levelsJson from "../../content/levels.json" with { type: "json" };
 import uttarayan from "../../content/uttarayan.json" with { type: "json" };
 import { evaluateChallenge } from "../evaluate.ts";
 import {
   completeStoryIfReady,
   emptyProgress,
+  isLevelUnlocked,
   isStoryUnlocked,
   recordChallengeAttempt,
+  recordLevelPassed,
 } from "../progress.ts";
 import { checkRateLimit, resetRateLimitsForTest } from "../rate-limit.ts";
 import { generateTutorLine } from "../tutor.ts";
-import type { Story } from "../types.ts";
+import type { LevelItem, Story } from "../types.ts";
 
 const story = uttarayan as Story;
 const challenge1 = story.challenges[0];
@@ -173,4 +176,17 @@ test("rate limiter blocks after exceeding window limit", () => {
   const blocked = checkRateLimit("test:1", 2, 10_000, 1002);
   assert.equal(blocked.allowed, false);
   assert.equal(blocked.retryAfterSeconds >= 1, true);
+});
+
+test("50-level path unlocks sequentially as each level is cleared", () => {
+  const levels = levelsJson as LevelItem[];
+  assert.equal(levels.length, 50);
+
+  let progress = emptyProgress();
+  assert.equal(isLevelUnlocked(1, progress), true);
+  assert.equal(isLevelUnlocked(2, progress), false);
+
+  progress = recordLevelPassed(progress, 1);
+  assert.equal(isLevelUnlocked(2, progress), true);
+  assert.equal(isLevelUnlocked(3, progress), false);
 });

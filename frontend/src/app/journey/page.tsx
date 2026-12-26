@@ -5,9 +5,9 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useSyncExternalStore } from "react";
 import {
+  allLevels,
   allStories,
   familyDinnerStory,
-  orderedStoryIds,
   uttarayanStory,
   visitingDadiStory,
 } from "@/lib/content";
@@ -20,7 +20,7 @@ import {
 import {
   getProgressSnapshot,
   getServerProgressSnapshot,
-  isStoryUnlocked,
+  isLevelUnlocked,
   parseProgress,
   subscribeToProgress,
 } from "@/lib/progress";
@@ -82,14 +82,15 @@ export default function JourneyPage() {
       ? "Starting fresh"
       : "Building speaking confidence";
   const language = profile.supportLanguage;
+  const levelsDone = progress.completedLevels.length;
+  const nextLevel =
+    allLevels.find((item) => isLevelUnlocked(item.level, progress) && !progress.completedLevels.includes(item.level))
+      ?.level ?? 1;
   const completedCount = progress.completedStories.length;
-  const progressPercent = Math.round((completedCount / storyCards.length) * 100);
+  const progressPercent = Math.round((levelsDone / allLevels.length) * 100);
   const phrasesPracticed = allStories
     .filter((story) => progress.completedStories.includes(story.id))
     .reduce((sum, story) => sum + story.phrases.length, 0);
-  const storiesReadyCount = storyCards.filter(({ story }) =>
-    isStoryUnlocked(story.order, progress, orderedStoryIds),
-  ).length;
 
   return (
     <main className="app-shell journey-shell">
@@ -124,40 +125,47 @@ export default function JourneyPage() {
         </div>
       </section>
 
-      <section className="progress-overview" aria-label="Your learning progress">
+      <section className="progress-overview" aria-label="50-level speaking path">
         <div className="progress-heading">
           <div>
-            <p className="eyebrow">Little steps add up</p>
-            <h2>Your learning path</h2>
+            <p className="eyebrow">Mode 1 · Candy-Crush Speaking Path</p>
+            <h2>50 Gujarati Levels</h2>
           </div>
-          <span className="progress-count">{completedCount} of {storyCards.length} stories completed</span>
+          <span className="progress-count">{levelsDone} of {allLevels.length} levels cleared</span>
         </div>
         <div className="progress-track" aria-label={`${progressPercent} percent complete`}>
           <span style={{ width: `${progressPercent}%` }} />
         </div>
         <div className="progress-stats">
+          <div><strong>{levelsDone}</strong><span>Levels cleared</span></div>
           <div><strong>{completedCount}</strong><span>Stories completed</span></div>
-          <div><strong>{phrasesPracticed}</strong><span>Phrases practiced</span></div>
-          <div><strong>{storiesReadyCount}</strong><span>{storiesReadyCount === 1 ? "Story unlocked" : "Stories unlocked"}</span></div>
+          <div><strong>{phrasesPracticed}</strong><span>Story sentences</span></div>
+        </div>
+        <div className="journey-mode-actions">
+          <Link className="button app-primary-button learn-next" href="/levels">
+            Open 50-Level Map <span aria-hidden="true">→</span>
+          </Link>
+          <Link className="button learn-secondary" href={`/levels/${nextLevel}`}>
+            Play Level {nextLevel}
+          </Link>
         </div>
       </section>
 
       <section className="journey-stories" aria-labelledby="stories-title">
         <div className="progress-heading">
           <div>
-            <p className="eyebrow">Stories from our roots</p>
-            <h2 id="stories-title">Choose your next little adventure.</h2>
+            <p className="eyebrow">Mode 2 · Daily Dadi Stories</p>
+            <h2 id="stories-title">Stories rooted in Gujarat.</h2>
           </div>
-          <span className="journey-language-pill"><span aria-hidden="true">✳</span> First language: Gujarati</span>
+          <span className="journey-language-pill"><span aria-hidden="true">✳</span> All stories open anytime</span>
         </div>
         <div className="journey-story-grid">
           {storyCards.map((card) => {
             const { story } = card;
-            const unlocked = isStoryUnlocked(story.order, progress, orderedStoryIds);
             const completed = progress.completedStories.includes(story.id);
             return (
               <article
-                className={`journey-story-card ${unlocked ? "journey-story-card--available" : "journey-story-card--locked"}`}
+                className="journey-story-card journey-story-card--available"
                 key={card.number}
               >
                 <div className={`story-art ${card.art}`}>
@@ -170,31 +178,20 @@ export default function JourneyPage() {
                     aria-hidden="true"
                   />
                   <span className="story-art-number" aria-hidden="true">{card.number}</span>
-                  {!unlocked && <span className="locked-icon" aria-hidden="true">⌑</span>}
                 </div>
                 <div className="journey-story-copy">
                   <div className="journey-story-meta">
                     <span className="story-label">{card.label}</span>
-                    {completed ? (
-                      <span className="available-badge">Completed ✓</span>
-                    ) : unlocked ? (
-                      <span className="available-badge">Unlocked</span>
-                    ) : (
-                      <span className="locked-badge">Locked</span>
-                    )}
+                    <span className="available-badge">{completed ? "Completed ✓" : "Daily Story"}</span>
                   </div>
                   <h3>{story.title[language]}</h3>
                   <p className="story-subtitle">{card.subtitle}</p>
                   <p>{story.description[language]}</p>
-                  {unlocked ? (
-                    <Link className="first-story-note" href={`/story/${story.id}`}>
-                      <span aria-hidden="true">✦</span>
-                      {completed ? "Replay this story" : "Open story"}{" "}
-                      <span className="story-link-arrow" aria-hidden="true">→</span>
-                    </Link>
-                  ) : (
-                    <p className="unlock-note">Complete the story before this one to unlock it.</p>
-                  )}
+                  <Link className="first-story-note" href={`/story/${story.id}`}>
+                    <span aria-hidden="true">✦</span>
+                    {completed ? "Read & play again" : "Listen to Dadi's story"}{" "}
+                    <span className="story-link-arrow" aria-hidden="true">→</span>
+                  </Link>
                 </div>
               </article>
             );

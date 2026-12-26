@@ -55,7 +55,8 @@ export default function Home() {
         </a>
         <nav className="main-nav" aria-label="Main navigation">
           <a href="#approach">Our approach</a>
-          <a href="#stories">First journey</a>
+          <a href="#levels">50 Levels</a>
+          <a href="#stories">Daily stories</a>
           <a href="#faq">FAQs</a>
         </nav>
         <a className="header-cta" href="/onboarding">Start with Gujarati <span aria-hidden="true">↗</span></a>
@@ -63,11 +64,11 @@ export default function Home() {
 
       <section className="hero" aria-labelledby="hero-title">
         <div className="hero-copy">
-          <p className="eyebrow eyebrow-light">Heritage language learning, close to home</p>
+          <p className="eyebrow eyebrow-light">A cozy corner of home · Gujarati</p>
           <h1 id="hero-title">THE LANGUAGE<br />OF HOME, <span>REIMAGINED.</span></h1>
           <p className="hero-description">
-            A story-led way for the next generation to reconnect with the language, people,
-            and traditions that are part of their roots.
+            From your first <em>Namaste</em> to 50 playful speaking levels and daily stories
+            with Dadi — a warm, homely space to speak Gujarati out loud.
           </p>
           <div className="hero-actions">
             <a className="button button-light" href="/onboarding">Explore the first journey <span aria-hidden="true">→</span></a>
@@ -166,42 +167,59 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="stories-section" id="stories">
+      <section className="modes-section" id="levels">
         <div className="section-heading">
           <div>
-            <p className="eyebrow">Our first learning journey</p>
-            <h2>Gujarati, through<br />stories from home.</h2>
+            <p className="eyebrow">Two gentle ways to learn</p>
+            <h2>Play through 50 levels.<br />Visit Dadi every day.</h2>
           </div>
           <p className="section-side-note">
-            We’re starting with Gujarati and building the experience carefully before
-            bringing other heritage languages into the journey.
+            Practice one real Gujarati sentence at a time to unlock new levels, or curl up
+            with a cultural story from Gujarat whenever you like.
           </p>
         </div>
-        <div className="stories-grid">
-          {stories.map((story) => (
-            <article className="story-card" key={story.number}>
-              <div className={`story-art ${story.art}`}>
-                <Image
-                  className="story-illustration"
-                  src={story.image}
-                  alt=""
-                  width={1024}
-                  height={1024}
-                  aria-hidden="true"
-                />
-                <span className="story-art-number" aria-hidden="true">{story.number}</span>
-              </div>
-              <div className="story-card-copy">
-                <span className="story-label">{story.label}</span>
-                <h3>{story.title}</h3>
-                <p>{story.description}</p>
-                <span className="story-status">Coming in the Gujarati journey</span>
-              </div>
-            </article>
-          ))}
+        <div className="modes-grid">
+          <article className="mode-card mode-card--levels">
+            <span className="story-label">Mode 01 · Step-by-step</span>
+            <h3>50-Level Speaking Path</h3>
+            <p>
+              Start with an easy greeting on Level 1, speak it out loud, and unlock your way
+              all the way to Level 50 — just like your favorite level map.
+            </p>
+            <div className="mini-level-trail" aria-hidden="true">
+              <span className="mini-node mini-node--done">1 ★</span>
+              <span className="mini-line" />
+              <span className="mini-node mini-node--done">2 ★</span>
+              <span className="mini-line" />
+              <span className="mini-node mini-node--current">3 ▶</span>
+              <span className="mini-line" />
+              <span className="mini-node mini-node--locked">4</span>
+              <span className="mini-dots">···</span>
+              <span className="mini-node mini-node--locked">50</span>
+            </div>
+            <a className="button app-primary-button" href="/onboarding">
+              Try Level 1 <span aria-hidden="true">→</span>
+            </a>
+          </article>
+
+          <article className="mode-card mode-card--stories">
+            <span className="story-label">Mode 02 · Rooted in Gujarat</span>
+            <h3>Daily Dadi Stories</h3>
+            <p>
+              Explore rooftops during Uttarayan, family dinners, and warm visits with Dadi —
+              everyday cultural moments you can listen to and speak along with anytime.
+            </p>
+            <div className="mini-story-pills" aria-hidden="true">
+              <span>🪁 Uttarayan</span>
+              <span>🍽️ Family Dinner</span>
+              <span>🏡 Visiting Dadi</span>
+            </div>
+            <a className="button learn-secondary" href="/onboarding">
+              Meet Dadi <span aria-hidden="true">→</span>
+            </a>
+          </article>
         </div>
       </section>
-
 
       <section className="faq-section" id="faq">
         <div>

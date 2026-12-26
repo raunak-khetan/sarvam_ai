@@ -7,20 +7,13 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import AudioButton from "@/components/AudioButton";
 import FeedbackPanel from "@/components/FeedbackPanel";
 import MicButton from "@/components/MicButton";
-import { orderedStoryIds, phraseLessonItems } from "@/lib/content";
+import { phraseLessonItems } from "@/lib/content";
 import {
   getLearnerProfileSnapshot,
   getServerLearnerProfileSnapshot,
   parseLearnerProfile,
   subscribeToLearnerProfile,
 } from "@/lib/learner";
-import {
-  getProgressSnapshot,
-  getServerProgressSnapshot,
-  isStoryUnlocked,
-  parseProgress,
-  subscribeToProgress,
-} from "@/lib/progress";
 import { useRecorder } from "@/lib/useRecorder";
 import type { EvalResult, Story, SupportLanguage } from "@/lib/types";
 
@@ -111,14 +104,7 @@ export default function PhrasePlayer({ story }: PhrasePlayerProps) {
     getLearnerProfileSnapshot,
     getServerLearnerProfileSnapshot,
   );
-  const savedProgressData = useSyncExternalStore(
-    subscribeToProgress,
-    getProgressSnapshot,
-    getServerProgressSnapshot,
-  );
   const profile = parseLearnerProfile(savedProfileData);
-  const progress = parseProgress(savedProgressData);
-  const unlocked = isStoryUnlocked(story.order, progress, orderedStoryIds);
   const phrases = phraseLessonItems(story);
   const [index, setIndex] = useState(0);
   const [textChoice, setTextChoice] = useState<boolean | null>(null);
@@ -139,12 +125,8 @@ export default function PhrasePlayer({ story }: PhrasePlayerProps) {
   useEffect(() => {
     if (!profile) {
       router.replace("/onboarding");
-      return;
     }
-    if (!unlocked) {
-      router.replace("/journey");
-    }
-  }, [profile, router, unlocked]);
+  }, [profile, router]);
 
   useEffect(() => {
     if (firstRender.current) {
@@ -257,7 +239,7 @@ export default function PhrasePlayer({ story }: PhrasePlayerProps) {
 
   const recorder = useRecorder(handleClip);
 
-  if (!profile || !unlocked || !phrase) {
+  if (!profile || !phrase) {
     return (
       <main className="app-shell app-loading" aria-live="polite">
         Getting your words ready…

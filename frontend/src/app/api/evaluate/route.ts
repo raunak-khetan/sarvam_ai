@@ -1,8 +1,8 @@
-import { getChallengeById, getStoryById } from "@/lib/content";
+import { getChallengeById, getLevelByNumber, getStoryById } from "@/lib/content";
 import { evaluateChallenge } from "@/lib/evaluate";
 import { checkRateLimit, clientKey } from "@/lib/rate-limit";
 import { askSarvamEvaluator } from "@/lib/sarvam/evaluate-model";
-import type { Challenge, SupportLanguage } from "@/lib/types";
+import type { Challenge, Story, SupportLanguage } from "@/lib/types";
 
 export const runtime = "nodejs";
 
@@ -29,17 +29,14 @@ export async function POST(request: Request) {
     storyId?: unknown;
     challengeId?: unknown;
     phraseId?: unknown;
+    levelNumber?: unknown;
     transcript?: unknown;
     supportLanguage?: unknown;
     attempt?: unknown;
   };
 
-  if (
-    typeof payload.storyId !== "string" ||
-    typeof payload.transcript !== "string" ||
-    (typeof payload.challengeId !== "string" && typeof payload.phraseId !== "string")
-  ) {
-    return Response.json({ error: "Missing challenge details." }, { status: 400 });
+  if (typeof payload.transcript !== "string") {
+    return Response.json({ error: "Missing transcript." }, { status: 400 });
   }
 
   if (payload.transcript.length > 500) {
@@ -52,17 +49,50 @@ export async function POST(request: Request) {
       ? Math.floor(payload.attempt)
       : 0;
 
-  let story;
+  let story: Story;
   let challenge: Challenge;
 
-  if (typeof payload.challengeId === "string") {
+  if (typeof payload.levelNumber === "number" && Number.isInteger(payload.levelNumber)) {
+    const levelItem = getLevelByNumber(payload.levelNumber);
+    if (!levelItem) {
+      return Response.json({ error: "Level not found." }, { status: 404 });
+    }
+    story = {
+      id: levelItem.id,
+      order: levelItem.level,
+      title: levelItem.chapterTitle,
+      description: levelItem.meaning,
+      intro: { gujarati: "", support: levelItem.meaning },
+      phrases: [
+        {
+          id: levelItem.id,
+          gujarati: levelItem.gujarati,
+          transliteration: levelItem.transliteration,
+          meaning: levelItem.meaning,
+          usage: levelItem.gujarati,
+          usageMeaning: levelItem.meaning,
+        },
+      ],
+      challenges: [],
+      reviewed: levelItem.reviewed,
+    };
+    challenge = {
+      id: levelItem.id,
+      promptGujarati: levelItem.gujarati,
+      promptSupport: levelItem.meaning,
+      targetPhraseIds: [levelItem.id],
+      acceptedAnswers: levelItem.acceptedAnswers,
+      expectedMeaning: `The learner repeats the Gujarati sentence "${levelItem.gujarati}" (${levelItem.meaning.en}).`,
+      hint: levelItem.hint,
+    };
+  } else if (typeof payload.storyId === "string" && typeof payload.challengeId === "string") {
     const found = getChallengeById(payload.storyId, payload.challengeId);
     if (!found) {
       return Response.json({ error: "Challenge not found." }, { status: 404 });
     }
     story = found.story;
     challenge = found.challenge;
-  } else {
+  } else if (typeof payload.storyId === "string" && typeof payload.phraseId === "string") {
     const foundStory = getStoryById(payload.storyId);
     const phrase = foundStory?.phrases.find((item) => item.id === payload.phraseId);
     if (!foundStory || !phrase) {
@@ -82,6 +112,8 @@ export async function POST(request: Request) {
         hi: `फिर से सुनो और पूरा वाक्य बोलकर देखो: ${targetSentence}`,
       },
     };
+  } else {
+    return Response.json({ error: "Missing challenge details." }, { status: 400 });
   }
 
   const result = await evaluateChallenge(

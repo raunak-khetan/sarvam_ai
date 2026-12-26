@@ -5,20 +5,13 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import AudioButton from "@/components/AudioButton";
-import { orderedStoryIds, speakableFileName } from "@/lib/content";
+import { speakableFileName } from "@/lib/content";
 import {
   getLearnerProfileSnapshot,
   getServerLearnerProfileSnapshot,
   parseLearnerProfile,
   subscribeToLearnerProfile,
 } from "@/lib/learner";
-import {
-  getProgressSnapshot,
-  getServerProgressSnapshot,
-  isStoryUnlocked,
-  parseProgress,
-  subscribeToProgress,
-} from "@/lib/progress";
 import type { Story } from "@/lib/types";
 
 const storyImages: Record<string, { src: string; alt: string }> = {
@@ -68,28 +61,17 @@ export default function StoryIntro({ story }: StoryIntroProps) {
     getLearnerProfileSnapshot,
     getServerLearnerProfileSnapshot,
   );
-  const savedProgressData = useSyncExternalStore(
-    subscribeToProgress,
-    getProgressSnapshot,
-    getServerProgressSnapshot,
-  );
   const profile = parseLearnerProfile(savedProfileData);
-  const progress = parseProgress(savedProgressData);
-  const unlocked = isStoryUnlocked(story.order, progress, orderedStoryIds);
   const [tutorSupport, setTutorSupport] = useState<string | null>(null);
 
   useEffect(() => {
     if (!profile) {
       router.replace("/onboarding");
-      return;
     }
-    if (!unlocked) {
-      router.replace("/journey");
-    }
-  }, [profile, router, unlocked]);
+  }, [profile, router]);
 
   useEffect(() => {
-    if (!profile || !unlocked) return;
+    if (!profile) return;
     let active = true;
     fetch("/api/tutor", {
       method: "POST",
@@ -114,9 +96,9 @@ export default function StoryIntro({ story }: StoryIntroProps) {
     return () => {
       active = false;
     };
-  }, [profile, story.id, unlocked]);
+  }, [profile, story.id]);
 
-  if (!profile || !unlocked) {
+  if (!profile) {
     return <main className="app-shell app-loading" aria-live="polite">Getting your story ready…</main>;
   }
 

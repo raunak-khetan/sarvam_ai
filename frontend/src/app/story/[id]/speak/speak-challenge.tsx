@@ -7,7 +7,7 @@ import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import AudioButton from "@/components/AudioButton";
 import FeedbackPanel from "@/components/FeedbackPanel";
 import MicButton from "@/components/MicButton";
-import { orderedStoryIds, speakableFileName } from "@/lib/content";
+import { speakableFileName } from "@/lib/content";
 import {
   getLearnerProfileSnapshot,
   getServerLearnerProfileSnapshot,
@@ -19,7 +19,6 @@ import {
   completeStoryIfReady,
   getProgressSnapshot,
   getServerProgressSnapshot,
-  isStoryUnlocked,
   parseProgress,
   recordChallengeAttempt,
   saveProgress,
@@ -109,7 +108,6 @@ export default function SpeakChallenge({ story }: SpeakChallengeProps) {
 
   const profile = parseLearnerProfile(savedProfile);
   const progress = parseProgress(savedProgress);
-  const unlocked = isStoryUnlocked(story.order, progress, orderedStoryIds);
 
   const [index, setIndex] = useState(0);
   const [textChoice, setTextChoice] = useState<boolean | null>(null);
@@ -130,14 +128,10 @@ export default function SpeakChallenge({ story }: SpeakChallengeProps) {
       router.replace("/onboarding");
       return;
     }
-    if (!unlocked) {
-      router.replace("/journey");
-      return;
-    }
     if (challenges.length === 0) {
       router.replace(`/story/${story.id}`);
     }
-  }, [challenges.length, profile, router, story.id, unlocked]);
+  }, [challenges.length, profile, router, story.id]);
 
   const submitTranscript = useCallback(
     async (transcript: string) => {
@@ -249,7 +243,7 @@ export default function SpeakChallenge({ story }: SpeakChallengeProps) {
 
   const recorder = useRecorder(handleClip);
 
-  if (!profile || !unlocked || !challenge) {
+  if (!profile || !challenge) {
     return (
       <main className="app-shell app-loading" aria-live="polite">
         Getting your challenge ready…

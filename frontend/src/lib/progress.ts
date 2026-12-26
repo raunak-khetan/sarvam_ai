@@ -7,6 +7,7 @@ export function emptyProgress(): Progress {
   return {
     completedStories: [],
     passedChallenges: [],
+    completedLevels: [],
     attempts: {},
   };
 }
@@ -25,6 +26,7 @@ export function parseProgress(raw: string | null): Progress {
   const data = parsed as {
     completedStories?: unknown;
     passedChallenges?: unknown;
+    completedLevels?: unknown;
     attempts?: unknown;
   };
 
@@ -33,6 +35,11 @@ export function parseProgress(raw: string | null): Progress {
     : [];
   const passedChallenges = Array.isArray(data.passedChallenges)
     ? data.passedChallenges.filter((item): item is string => typeof item === "string")
+    : [];
+  const completedLevels = Array.isArray(data.completedLevels)
+    ? data.completedLevels.filter(
+        (item): item is number => typeof item === "number" && Number.isInteger(item) && item > 0,
+      )
     : [];
   const attempts: Record<string, number> = {};
 
@@ -44,7 +51,7 @@ export function parseProgress(raw: string | null): Progress {
     }
   }
 
-  return { completedStories, passedChallenges, attempts };
+  return { completedStories, passedChallenges, completedLevels, attempts };
 }
 
 export function challengeKey(storyId: string, challengeId: string): string {
@@ -70,7 +77,23 @@ export function recordChallengeAttempt(
   return {
     completedStories: [...progress.completedStories],
     passedChallenges,
+    completedLevels: [...progress.completedLevels],
     attempts: nextAttempts,
+  };
+}
+
+export function isLevelUnlocked(levelNumber: number, progress: Progress): boolean {
+  if (levelNumber <= 1) return true;
+  return progress.completedLevels.includes(levelNumber - 1);
+}
+
+export function recordLevelPassed(progress: Progress, levelNumber: number): Progress {
+  const completedLevels = progress.completedLevels.includes(levelNumber)
+    ? [...progress.completedLevels]
+    : [...progress.completedLevels, levelNumber];
+  return {
+    ...progress,
+    completedLevels,
   };
 }
 

@@ -1,11 +1,17 @@
 import familyDinnerContent from "@/content/family-dinner.json";
+import levelsContent from "@/content/levels.json";
 import uttarayanContent from "@/content/uttarayan.json";
 import visitingDadiContent from "@/content/visiting-dadi.json";
-import type { Phrase, Story } from "@/lib/types";
+import type { LevelItem, Phrase, Story } from "@/lib/types";
 
 export const uttarayanStory: Story = uttarayanContent;
 export const familyDinnerStory: Story = familyDinnerContent;
 export const visitingDadiStory: Story = visitingDadiContent;
+export const allLevels: readonly LevelItem[] = levelsContent as LevelItem[];
+
+export function getLevelByNumber(levelNumber: number): LevelItem | null {
+  return allLevels.find((item) => item.level === levelNumber) ?? null;
+}
 
 export const allStories: readonly Story[] = [
   uttarayanStory,
@@ -77,6 +83,11 @@ export function getChallengeById(storyId: string, challengeId: string) {
 
 export function getSpeakableLine(contentId: string): SpeakableLine | null {
   if (!/^[a-z0-9:-]{1,80}$/.test(contentId)) return null;
+  if (contentId.startsWith("level-")) {
+    const num = Number(contentId.slice(6));
+    const levelItem = Number.isInteger(num) ? getLevelByNumber(num) : null;
+    return levelItem ? speakableLine(levelItem.id, levelItem.gujarati) : null;
+  }
   for (const story of allStories) {
     const match = listSpeakableLines(story).find((item) => item.contentId === contentId);
     if (match) return match;

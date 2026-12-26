@@ -53,8 +53,22 @@ export type EvalResult = {
   hint?: string;
 };
 
+export type LevelItem = {
+  id: string;
+  level: number;
+  chapter: number;
+  chapterTitle: Localized;
+  gujarati: string;
+  transliteration: string;
+  meaning: Localized;
+  acceptedAnswers: string[];
+  hint: Localized;
+  reviewed: boolean;
+};
+
 export type Progress = {
   completedStories: string[];
   passedChallenges: string[];
+  completedLevels: number[];
   attempts: Record<string, number>;
 };

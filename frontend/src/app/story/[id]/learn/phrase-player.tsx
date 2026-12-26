@@ -3,8 +3,9 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import AudioButton from "@/components/AudioButton";
+import FeedbackPanel from "@/components/FeedbackPanel";
 import MicButton from "@/components/MicButton";
 import { orderedStoryIds, phraseLessonItems } from "@/lib/content";
 import {
@@ -21,26 +22,25 @@ import {
   subscribeToProgress,
 } from "@/lib/progress";
 import { useRecorder } from "@/lib/useRecorder";
-import type { Story, SupportLanguage } from "@/lib/types";
+import type { EvalResult, Story, SupportLanguage } from "@/lib/types";
 
 type PhrasePlayerProps = {
   story: Story;
 };
 
 type SpeechPhase = "idle" | "recording" | "uploading" | "transcribing" | "error";
+type EvalState = "idle" | "evaluating" | "success" | "retry" | "needs_help";
 
 const copy = {
   en: {
     backStory: "Back to the story",
-    wordOf: (current: number, total: number) => `Word ${current} of ${total}`,
-    beginnerHelp: "Look at the word, hear Dadi, then say it.",
-    understandsHelp: "Listen first. Show the words when you want them.",
-    showWords: "Show the words",
-    hideWords: "Hide the words",
-    hiddenNote: "The words are hidden. Listen, then show them if you want.",
+    wordOf: (current: number, total: number) => `Sentence ${current} of ${total}`,
+    beginnerHelp: "Look at the sentence, hear Dadi, then say it.",
+    understandsHelp: "Listen first. Show the sentence when you want it.",
+    showWords: "Show the sentence",
+    hideWords: "Hide the sentence",
+    hiddenNote: "The sentence is hidden. Listen, then show it if you want.",
     means: "This means",
-    sentence: "In a sentence",
-    hearWord: "Hear the word",
     hearSentence: "Hear the sentence",
     gettingVoice: "Getting Dadi's voice",
     playing: "Playing",
@@ -59,25 +59,23 @@ const copy = {
     tryMic: "Try the microphone again",
     unsupported: "This browser cannot use the microphone. You can still listen to Dadi.",
     micError: "The microphone did not start. Press Try again.",
-    previous: "Previous word",
-    next: "Next word",
+    previous: "Previous",
+    next: "Next",
     done: "Back to my journey",
     goSpeak: "Speak to unlock",
-    doneNote: "You practiced every word. Next, Dadi has a speaking challenge for you!",
-    review: "A Gujarati speaker is still checking these words.",
+    doneNote: "You practiced every sentence. Next, Dadi has a speaking challenge for you!",
+    review: "A Gujarati speaker is still checking these sentences.",
     listening: (seconds: number) => `Listening. ${seconds} seconds left. Tap to stop.`,
   },
   hi: {
     backStory: "कहानी पर वापस",
-    wordOf: (current: number, total: number) => `शब्द ${current} / ${total}`,
-    beginnerHelp: "शब्द देखो, दादी को सुनो, फिर बोलो।",
-    understandsHelp: "पहले सुनो। शब्द देखने हों तो बटन दबाओ।",
-    showWords: "शब्द दिखाओ",
-    hideWords: "शब्द छुपाओ",
-    hiddenNote: "शब्द छुपे हैं। सुनो, और देखना हो तो बटन दबाओ।",
+    wordOf: (current: number, total: number) => `वाक्य ${current} / ${total}`,
+    beginnerHelp: "वाक्य देखो, दादी को सुनो, फिर बोलो।",
+    understandsHelp: "पहले सुनो। वाक्य देखना हो तो बटन दबाओ।",
+    showWords: "वाक्य दिखाओ",
+    hideWords: "वाक्य छुपाओ",
+    hiddenNote: "वाक्य छुपा है। सुनो, और देखना हो तो बटन दबाओ।",
     means: "इसका मतलब",
-    sentence: "एक वाक्य में",
-    hearWord: "शब्द सुनो",
     hearSentence: "वाक्य सुनो",
     gettingVoice: "दादी की आवाज़ आ रही है",
     playing: "चल रहा है",
@@ -96,12 +94,12 @@ const copy = {
     tryMic: "माइक फिर आज़माओ",
     unsupported: "यह ब्राउज़र माइक नहीं चला सकता। दादी को सुनना फिर भी हो सकता है।",
     micError: "माइक शुरू नहीं हुआ। फिर से कोशिश करो।",
-    previous: "पिछला शब्द",
-    next: "अगला शब्द",
+    previous: "पिछला",
+    next: "अगला",
     done: "मेरी यात्रा पर वापस",
     goSpeak: "बोलकर अनलॉक करें",
-    doneNote: "तुमने हर शब्द का अभ्यास किया। अब दादी के साथ बोलने की चुनौती है!",
-    review: "ये शब्द अभी एक गुजराती जानने वाले व्यक्ति जाँच रहे हैं।",
+    doneNote: "तुमने हर वाक्य का अभ्यास किया। अब दादी के साथ बोलने की चुनौती है!",
+    review: "ये वाक्य अभी एक गुजराती जानने वाले व्यक्ति जाँच रहे हैं।",
     listening: (seconds: number) => `सुन रहे हैं। ${seconds} सेकंड बाकी। रोकने के लिए दबाओ।`,
   },
 } as const;
@@ -125,7 +123,9 @@ export default function PhrasePlayer({ story }: PhrasePlayerProps) {
   const [index, setIndex] = useState(0);
   const [textChoice, setTextChoice] = useState<boolean | null>(null);
   const [phase, setPhase] = useState<SpeechPhase>("idle");
-  const [transcript, setTranscript] = useState("");
+  const [evalState, setEvalState] = useState<EvalState>("idle");
+  const [evaluation, setEvaluation] = useState<EvalResult | null>(null);
+  const [attempt, setAttempt] = useState(0);
   const [notice, setNotice] = useState("");
   const [liveMessage, setLiveMessage] = useState("");
   const headingRef = useRef<HTMLHeadingElement>(null);
@@ -154,74 +154,106 @@ export default function PhrasePlayer({ story }: PhrasePlayerProps) {
     headingRef.current?.focus();
   }, [index]);
 
-  const handleClip = useCallback(
-    async (blob: Blob | null) => {
-      if (!blob) {
-        setPhase("idle");
-        setTranscript("");
+  async function handleClip(blob: Blob | null) {
+    if (!phrase) return;
+    if (!blob) {
+      setPhase("idle");
+      setEvaluation(null);
+      setEvalState("idle");
+      setNotice(text.quiet);
+      setLiveMessage(text.quiet);
+      return;
+    }
+
+    setNotice("");
+    setEvaluation(null);
+    setEvalState("idle");
+    setPhase("uploading");
+    setLiveMessage(text.sending);
+    const showWriting = window.setTimeout(() => {
+      setPhase("transcribing");
+      setLiveMessage(text.writing);
+    }, 700);
+
+    try {
+      const form = new FormData();
+      const mimeType = blob.type || "audio/webm";
+      const extension = mimeType.includes("mp4") ? "mp4" : "webm";
+      form.append("audio", new File([blob], `speech.${extension}`, { type: mimeType }));
+      const response = await fetch("/api/stt", { method: "POST", body: form });
+      const payload: unknown = await response.json().catch(() => null);
+      window.clearTimeout(showWriting);
+
+      if (!response.ok) {
+        const message =
+          payload &&
+          typeof payload === "object" &&
+          "error" in payload &&
+          typeof payload.error === "string"
+            ? payload.error
+            : text.speechError;
+        setPhase("error");
+        setNotice(message);
+        setLiveMessage(message);
+        return;
+      }
+
+      const transcriptText =
+        payload &&
+        typeof payload === "object" &&
+        "transcript" in payload &&
+        typeof payload.transcript === "string"
+          ? payload.transcript.trim()
+          : "";
+
+      setPhase("idle");
+      if (!transcriptText) {
         setNotice(text.quiet);
         setLiveMessage(text.quiet);
         return;
       }
 
-      setNotice("");
-      setTranscript("");
-      setPhase("uploading");
-      setLiveMessage(text.sending);
-      const showWriting = window.setTimeout(() => {
-        setPhase("transcribing");
-        setLiveMessage(text.writing);
-      }, 700);
+      setEvalState("evaluating");
+      const evalResponse = await fetch("/api/evaluate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          storyId: story.id,
+          phraseId: phrase.id,
+          transcript: transcriptText,
+          supportLanguage: language,
+          attempt,
+        }),
+      });
 
-      try {
-        const form = new FormData();
-        const mimeType = blob.type || "audio/webm";
-        const extension = mimeType.includes("mp4") ? "mp4" : "webm";
-        form.append("audio", new File([blob], `speech.${extension}`, { type: mimeType }));
-        const response = await fetch("/api/stt", { method: "POST", body: form });
-        const payload: unknown = await response.json().catch(() => null);
-        window.clearTimeout(showWriting);
-
-        if (!response.ok) {
-          const message =
-            payload &&
-            typeof payload === "object" &&
-            "error" in payload &&
-            typeof payload.error === "string"
-              ? payload.error
-              : text.speechError;
-          setPhase("error");
-          setNotice(message);
-          setLiveMessage(message);
-          return;
-        }
-
-        const transcriptText =
-          payload &&
-          typeof payload === "object" &&
-          "transcript" in payload &&
-          typeof payload.transcript === "string"
-            ? payload.transcript.trim()
-            : "";
-
-        setPhase("idle");
-        if (!transcriptText) {
-          setNotice(text.quiet);
-          setLiveMessage(text.quiet);
-          return;
-        }
-
-        setTranscript(transcriptText);
-        setLiveMessage(`${text.heard}: ${transcriptText}`);
-      } catch {
-        window.clearTimeout(showWriting);
-        setPhase("error");
-        setNotice(text.speechError);
-        setLiveMessage(text.speechError);
+      const evalPayload: unknown = await evalResponse.json().catch(() => null);
+      if (!evalResponse.ok || !evalPayload || typeof evalPayload !== "object" || !("result" in evalPayload)) {
+        setEvalState("retry");
+        setEvaluation({
+          result: "retry",
+          transcript: transcriptText,
+          feedbackGujarati: "ફરી પ્રયાસ કરો",
+          feedbackSupport: text.speechError,
+        });
+        return;
       }
-    },
-    [text],
-  );
+
+      const resultData = evalPayload as EvalResult;
+      setEvaluation(resultData);
+      setLiveMessage(`${text.heard}: ${transcriptText}`);
+      if (resultData.result === "pass") {
+        setEvalState("success");
+      } else {
+        setAttempt((prev) => prev + 1);
+        setEvalState(resultData.result === "needs_help" ? "needs_help" : "retry");
+      }
+    } catch {
+      window.clearTimeout(showWriting);
+      setPhase("error");
+      setNotice(text.speechError);
+      setLiveMessage(text.speechError);
+    }
+  }
 
   const recorder = useRecorder(handleClip);
 
@@ -241,7 +273,9 @@ export default function PhrasePlayer({ story }: PhrasePlayerProps) {
     stopPlayback();
     setIndex(nextIndex);
     setPhase("idle");
-    setTranscript("");
+    setEvaluation(null);
+    setEvalState("idle");
+    setAttempt(0);
     setNotice("");
     setTextChoice(null);
     const message = text.wordOf(nextIndex + 1, phrases.length);
@@ -249,7 +283,7 @@ export default function PhrasePlayer({ story }: PhrasePlayerProps) {
   }
 
   async function onMicPress() {
-    if (phase === "uploading" || phase === "transcribing") return;
+    if (phase === "uploading" || phase === "transcribing" || evalState === "evaluating") return;
     if (recorder.status === "recording" || phase === "recording") {
       recorder.stop();
       return;
@@ -257,7 +291,8 @@ export default function PhrasePlayer({ story }: PhrasePlayerProps) {
 
     stopPlayback();
     setNotice("");
-    setTranscript("");
+    setEvaluation(null);
+    setEvalState("idle");
     const started = await recorder.start();
     if (started === "started") {
       setPhase("recording");
@@ -347,21 +382,11 @@ export default function PhrasePlayer({ story }: PhrasePlayerProps) {
 
           {textVisible ? (
             <div className="learn-words" lang="gu">
-              <p className="gujarati-display">{phrase.gujarati}</p>
-              <p className="learn-transliteration" lang="en">
-                {phrase.transliteration}
-              </p>
+              <p className="gujarati-display">{phrase.usage}</p>
               <p className="learn-meaning">
                 <span>{text.means}</span>
-                {phrase.meaning[language]}
+                {phrase.usageMeaning[language]}
               </p>
-              <div className="learn-sentence">
-                <p className="learn-kicker">{text.sentence}</p>
-                <p className="gujarati-sentence" lang="gu">
-                  {phrase.usage}
-                </p>
-                <p lang={language}>{phrase.usageMeaning[language]}</p>
-              </div>
             </div>
           ) : (
             <p className="learn-hidden-note">{text.hiddenNote}</p>
@@ -369,23 +394,13 @@ export default function PhrasePlayer({ story }: PhrasePlayerProps) {
 
           <div className="learn-audio-row">
             <AudioButton
-              contentId={phrase.contentId}
-              fileName={phrase.fileName}
-              label={text.hearWord}
+              contentId={phrase.usageContentId}
+              fileName={phrase.usageFileName}
+              label={text.hearSentence}
               busyLabel={text.gettingVoice}
               playingLabel={text.playing}
               errorLabel={text.voiceError}
             />
-            {phrase.usage.trim() && (
-              <AudioButton
-                contentId={phrase.usageContentId}
-                fileName={phrase.usageFileName}
-                label={text.hearSentence}
-                busyLabel={text.gettingVoice}
-                playingLabel={text.playing}
-                errorLabel={text.voiceError}
-              />
-            )}
           </div>
 
           <div className="learn-speak">
@@ -421,17 +436,23 @@ export default function PhrasePlayer({ story }: PhrasePlayerProps) {
             </p>
           )}
 
-          {transcript && (
-            <section className="learn-callout learn-callout--heard" aria-live="polite">
-              <h2>
-                <span aria-hidden="true">✓ </span>
-                {text.heard}
-              </h2>
-              <p className="gujarati-sentence" lang="gu">
-                {transcript}
-              </p>
-            </section>
-          )}
+          <FeedbackPanel
+            state={evalState}
+            evaluation={evaluation}
+            language={language}
+            replayContentId={phrase.usageContentId}
+            replayFileName={phrase.usageFileName}
+            isLastChallenge={index === phrases.length - 1}
+            onContinue={() => {
+              if (index < phrases.length - 1) {
+                goTo(index + 1);
+              } else if (story.challenges.length > 0) {
+                router.push(`/story/${story.id}/speak`);
+              } else {
+                router.push("/journey");
+              }
+            }}
+          />
 
           {!story.reviewed && <p className="story-review-note">{text.review}</p>}
         </section>

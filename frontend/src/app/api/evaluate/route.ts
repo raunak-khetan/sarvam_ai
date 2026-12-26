@@ -1,8 +1,8 @@
-import { getChallengeById } from "@/lib/content";
+import { getChallengeById, getStoryById } from "@/lib/content";
 import { evaluateChallenge } from "@/lib/evaluate";
 import { checkRateLimit, clientKey } from "@/lib/rate-limit";
 import { askSarvamEvaluator } from "@/lib/sarvam/evaluate-model";
-import type { SupportLanguage } from "@/lib/types";
+import type { Challenge, SupportLanguage } from "@/lib/types";
 
 export const runtime = "nodejs";
 
@@ -28,6 +28,7 @@ export async function POST(request: Request) {
   const payload = body as {
     storyId?: unknown;
     challengeId?: unknown;
+    phraseId?: unknown;
     transcript?: unknown;
     supportLanguage?: unknown;
     attempt?: unknown;
@@ -35,8 +36,8 @@ export async function POST(request: Request) {
 
   if (
     typeof payload.storyId !== "string" ||
-    typeof payload.challengeId !== "string" ||
-    typeof payload.transcript !== "string"
+    typeof payload.transcript !== "string" ||
+    (typeof payload.challengeId !== "string" && typeof payload.phraseId !== "string")
   ) {
     return Response.json({ error: "Missing challenge details." }, { status: 400 });
   }
@@ -45,21 +46,48 @@ export async function POST(request: Request) {
     return Response.json({ error: "That answer is too long. Try a short phrase." }, { status: 400 });
   }
 
-  const found = getChallengeById(payload.storyId, payload.challengeId);
-  if (!found) {
-    return Response.json({ error: "Challenge not found." }, { status: 404 });
-  }
-
   const supportLanguage: SupportLanguage = payload.supportLanguage === "hi" ? "hi" : "en";
   const attempt =
     typeof payload.attempt === "number" && Number.isFinite(payload.attempt) && payload.attempt >= 0
       ? Math.floor(payload.attempt)
       : 0;
 
+  let story;
+  let challenge: Challenge;
+
+  if (typeof payload.challengeId === "string") {
+    const found = getChallengeById(payload.storyId, payload.challengeId);
+    if (!found) {
+      return Response.json({ error: "Challenge not found." }, { status: 404 });
+    }
+    story = found.story;
+    challenge = found.challenge;
+  } else {
+    const foundStory = getStoryById(payload.storyId);
+    const phrase = foundStory?.phrases.find((item) => item.id === payload.phraseId);
+    if (!foundStory || !phrase) {
+      return Response.json({ error: "Phrase not found." }, { status: 404 });
+    }
+    story = foundStory;
+    const targetSentence = phrase.usage.trim() || phrase.gujarati;
+    challenge = {
+      id: phrase.id,
+      promptGujarati: targetSentence,
+      promptSupport: phrase.usageMeaning,
+      targetPhraseIds: [phrase.id],
+      acceptedAnswers: [targetSentence],
+      expectedMeaning: `The learner repeats the Gujarati sentence "${targetSentence}" (${phrase.usageMeaning.en}).`,
+      hint: {
+        en: `Listen again and try saying the sentence: ${targetSentence}`,
+        hi: `फिर से सुनो और पूरा वाक्य बोलकर देखो: ${targetSentence}`,
+      },
+    };
+  }
+
   const result = await evaluateChallenge(
     {
-      story: found.story,
-      challenge: found.challenge,
+      story,
+      challenge,
       transcript: payload.transcript,
       supportLanguage,
       attempt,

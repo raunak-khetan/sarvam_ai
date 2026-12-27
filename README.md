@@ -453,7 +453,7 @@ The app, not the model, should enforce story unlock rules.
 
 The product can grow across heritage languages while keeping each language's learning pipeline and verified content distinct. The Gujarati MVP uses the following stack:
 
-- **Frontend:** Next.js App Router with React and TypeScript in `frontend/`
+- **Frontend:** Next.js App Router with React and TypeScript at the repository root
 - **UI:** Tailwind CSS configured in the frontend, with responsive components and a warm, storybook-inspired design
 - **Backend:** Next.js Route Handlers for secure server-side requests in the MVP
 - **Database:** Supabase / PostgreSQL, or a simple local data store for an early prototype
@@ -695,3 +695,15 @@ The app uses:
 - **Sarvam Vision** as a future optional way to ingest learning materials
 
 The MVP is one language, one character, three stories, and one memorable learning loop: **listen → understand → speak → unlock**.
+
+## Run locally
+
+Install dependencies and start the Next.js app from the repository root:
+
+```bash
+npm install
+npm run dev
+```
+
+Open http://localhost:3000. To validate the app, run `npm run lint` and `npm run build`. Sarvam credentials belong in the root `.env.local` and must stay server-side. The `/sarvam-test` route is disabled in production.
+

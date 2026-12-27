@@ -35,6 +35,7 @@ export default function OnboardingPage() {
     try {
       saveLearnerProfile({
         nickname: nickname.trim() || undefined,
+        learningLanguage: "gu",
         supportLanguage,
         level,
       });
@@ -51,16 +52,16 @@ export default function OnboardingPage() {
           <span className="wordmark-mark" aria-hidden="true">✳</span>
           <span>apni boli</span>
         </Link>
-        <span className="app-header-note">Your first journey: Gujarati</span>
+        <span className="app-header-note">Find your way back to the language of home</span>
       </header>
 
       <section className="onboarding-layout" aria-labelledby="onboarding-title">
         <div className="onboarding-intro">
-          <p className="eyebrow">A few quick choices</p>
-          <h1 id="onboarding-title">Let’s make this<br />feel like yours.</h1>
+          <p className="eyebrow">Start with your roots</p>
+          <h1 id="onboarding-title">Choose the language<br />you want to bring closer.</h1>
           <p>
-            We’ll use these preferences to make your first Gujarati learning journey
-            comfortable. You can change them later.
+            Learn through familiar stories, everyday phrases, and kind speaking practice.
+            We’re beginning with Gujarati, with more native languages to come.
           </p>
           <div className="onboarding-guide">
             <span className="guide-sparkle" aria-hidden="true">✳</span>
@@ -69,8 +70,26 @@ export default function OnboardingPage() {
         </div>
 
         <form className="onboarding-form" onSubmit={handleSubmit}>
+          <fieldset className="choice-fieldset">
+            <legend className="field-label">Which language would you like to learn?</legend>
+            <div className="choice-grid language-choice-grid">
+              <label className="choice-card choice-card--selected language-choice-card">
+                <input type="radio" name="learningLanguage" value="gu" checked readOnly />
+                <span className="choice-indicator" aria-hidden="true" />
+                <span className="choice-title">ગુજરાતી <span className="language-native-name">Gujarati</span></span>
+                <span className="choice-description">Available now · Stories, speaking, and family life</span>
+              </label>
+              <div className="choice-card language-choice-card language-choice-card--soon" aria-disabled="true">
+                <span className="language-soon-icon" aria-hidden="true">＋</span>
+                <span className="choice-title">More languages</span>
+                <span className="choice-description">More ways to reconnect are on the way</span>
+                <span className="language-coming-soon">Coming soon</span>
+              </div>
+            </div>
+          </fieldset>
+
           <label className="field-label" htmlFor="nickname">
-            What should Dadi call you? <span>Optional</span>
+            What should your guide call you? <span>Optional</span>
           </label>
           <input
             id="nickname"

@@ -40,17 +40,20 @@ export function parseLearnerProfile(savedProfile: string | null): LearnerProfile
 
   const profile = parsedProfile as {
     nickname?: unknown;
+    learningLanguage?: unknown;
     supportLanguage?: unknown;
     level?: unknown;
     gujaratiLevel?: unknown;
   };
   const nickname = profile.nickname;
   const supportLanguage = profile.supportLanguage;
+  const learningLanguage = profile.learningLanguage ?? "gu";
   const level = profile.level ?? profile.gujaratiLevel;
 
   if (
     (nickname !== undefined && typeof nickname !== "string") ||
     (supportLanguage !== "en" && supportLanguage !== "hi") ||
+    learningLanguage !== "gu" ||
     (level !== "beginner" && level !== "understands")
   ) {
     return null;
@@ -58,6 +61,7 @@ export function parseLearnerProfile(savedProfile: string | null): LearnerProfile
 
   return {
     nickname: typeof nickname === "string" ? nickname : undefined,
+    learningLanguage,
     supportLanguage,
     level,
   };

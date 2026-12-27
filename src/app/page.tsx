@@ -1,47 +1,41 @@
 import Image from "next/image";
 
-const stories = [
+const features = [
   {
     number: "01",
-    title: "Uttarayan",
-    description: "Get ready for a day of kites, family, and a little friendly competition.",
-    label: "Kite festival",
-    art: "story-art--kite",
+    title: "Stories kids can step into",
+    description: "Fly a kite, visit family, and join everyday moments where new words have a reason to be remembered.",
     image: "/kite.png",
+    imageAlt: "A kite ready for a story in the sky",
+    label: "Imagine · Explore · Play",
+    color: "story",
   },
   {
     number: "02",
-    title: "Family dinner",
-    description: "Find the words to ask, share, and join in around the dinner table.",
-    label: "At home",
-    art: "story-art--dinner",
+    title: "A guide who cheers you on",
+    description: "Listen, try a phrase out loud, and get kind hints from a familiar, encouraging guide.",
+    image: "/ai dadi.png",
+    imageAlt: "Dadi, a warm learning guide",
+    label: "Listen · Speak · Grow",
+    color: "guide",
+  },
+  {
+    number: "03",
+    title: "Little wins that add up",
+    description: "Short speaking levels and gentle challenges help confidence grow one small step at a time.",
+    image: "/roller.png",
+    imageAlt: "Colorful rangoli decoration",
+    label: "Practice · Celebrate · Repeat",
+    color: "play",
+  },
+  {
+    number: "04",
+    title: "Words for real family life",
+    description: "Learn phrases to share at the table, with grandparents, and in the moments that make a family yours.",
     image: "/dish.png",
-  },
-  {
-    number: "03",
-    title: "Visiting Dadi",
-    description: "Practice the little conversations that help family feel closer.",
-    label: "With family",
-    art: "story-art--visit",
-    image: "/gate.png",
-  },
-];
-
-const steps = [
-  {
-    number: "01",
-    title: "Listen to a story",
-    description: "Meet a familiar moment from family life and hear the language spoken naturally.",
-  },
-  {
-    number: "02",
-    title: "Learn in context",
-    description: "Pick up useful phrases with clear meanings, audio, and gentle guidance.",
-  },
-  {
-    number: "03",
-    title: "Speak it yourself",
-    description: "Try a short speaking challenge, get kind feedback, and keep moving forward.",
+    imageAlt: "A family meal",
+    label: "Learn it · Bring it home",
+    color: "family",
   },
 ];
 
@@ -56,25 +50,25 @@ export default function Home() {
         <nav className="main-nav" aria-label="Main navigation">
           <a href="#approach">Our approach</a>
           <a href="#levels">50 Levels</a>
-          <a href="#stories">Daily stories</a>
+          <a href="#features">Ways to learn</a>
           <a href="#faq">FAQs</a>
         </nav>
-        <a className="header-cta" href="/onboarding">Start with Gujarati <span aria-hidden="true">↗</span></a>
+        <a className="header-cta" href="/onboarding">Choose your language <span aria-hidden="true">↗</span></a>
       </header>
 
       <section className="hero" aria-labelledby="hero-title">
         <div className="hero-copy">
-          <p className="eyebrow eyebrow-light">A cozy corner of home · Gujarati</p>
-          <h1 id="hero-title">THE LANGUAGE<br />OF HOME, <span>REIMAGINED.</span></h1>
+          <p className="eyebrow eyebrow-light">Your roots · Your language · Your story</p>
+          <h1 id="hero-title">FIND YOUR WAY<br />BACK <span>TO HOME.</span></h1>
           <p className="hero-description">
-            From your first <em>Namaste</em> to 50 playful speaking levels and daily stories
-            with Dadi — a warm, homely space to speak Gujarati out loud.
+            Bring your family’s language closer through familiar stories, useful phrases,
+            and small conversations you can feel good about speaking.
           </p>
           <div className="hero-actions">
-            <a className="button button-light" href="/onboarding">Explore the first journey <span aria-hidden="true">→</span></a>
+            <a className="button button-light" href="/onboarding">Choose a language <span aria-hidden="true">→</span></a>
             <a className="text-link text-link-light" href="#approach">See how it works</a>
           </div>
-          <p className="hero-note">Gujarati is our first learning journey.</p>
+          <p className="hero-note">Gujarati is the first language you can learn here.</p>
         </div>
 
         <div className="hero-art" aria-label="Dadi, your AI guide for the Gujarati learning journey">
@@ -116,52 +110,59 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="intro-section" id="approach">
-        <p className="eyebrow">More than words</p>
-        <h2>A language carries<br />a whole world with it.</h2>
-        <p className="section-lede">
-          The jokes, stories, recipes, and conversations that connect generations deserve
-          to keep being spoken. We make the first steps feel natural, meaningful, and fun.
-        </p>
-        <div className="value-grid">
-          <article className="value-card">
-            <div className="value-icon value-icon--pink" aria-hidden="true">♡</div>
-            <h3>Rooted in real life</h3>
-            <p>Everyday family moments make useful words easier to understand and remember.</p>
-          </article>
-          <article className="value-card">
-            <div className="value-icon value-icon--yellow" aria-hidden="true">♫</div>
-            <h3>Made to be spoken</h3>
-            <p>Listen, practice out loud, and build confidence one small conversation at a time.</p>
-          </article>
-          <article className="value-card">
-            <div className="value-icon value-icon--blue" aria-hidden="true">✳</div>
-            <h3>Kind to every learner</h3>
-            <p>Short lessons, gentle retries, and encouragement without pressure or judgment.</p>
-          </article>
+      <section className="vision-section" id="approach">
+        <div className="vision-copy">
+          <p className="eyebrow">Our vision · A home for every heritage</p>
+          <h2>Help every child feel closer to the people who came before.</h2>
+          <p>
+            A family language holds little jokes, recipes, lullabies, celebrations, and the
+            sound of someone calling you home. Apni Boli helps the next generation find a
+            way into that world, one warm conversation at a time.
+          </p>
+          <p>
+            We’re building a welcoming place where children can explore their roots with
+            curiosity, creativity, and pride, while families keep the words they love in
+            everyday life.
+          </p>
+          <a className="vision-link" href="/onboarding">Find your first language <span aria-hidden="true">→</span></a>
+        </div>
+        <div className="vision-collage" aria-label="Stories and family moments that bring a language to life">
+          <div className="vision-photo vision-photo--dadi">
+            <Image src="/ai%20dadi.png" alt="A warm grandmother guide for learning" width={1536} height={1536} />
+            <span>Stories shared across generations</span>
+          </div>
+          <div className="vision-photo vision-photo--kite">
+            <Image src="/kite.png" alt="A colorful kite for a story about family traditions" width={1024} height={1024} />
+          </div>
+          <div className="vision-note"><span aria-hidden="true">✳</span> Keep your roots close</div>
+          <div className="vision-orbit" aria-hidden="true">♡</div>
         </div>
       </section>
 
-      <section className="journey-section">
+      <section className="features-section" id="features">
         <div className="section-heading">
           <div>
-            <p className="eyebrow">A simple learning loop</p>
-            <h2>Listen. Learn.<br />Speak. Connect.</h2>
+            <p className="eyebrow">Made for curious kids</p>
+            <h2>Make your language<br />part of the fun.</h2>
           </div>
           <p className="section-side-note">
-            No long grammar lessons. Just a welcoming guide, familiar stories, and small
-            chances to use the language for yourself.
+            Stories, playful practice, and real phrases help children build a connection
+            that feels joyful, personal, and theirs.
           </p>
         </div>
-        <div className="steps-grid">
-          {steps.map((step) => (
-            <article className="step-card" key={step.number}>
-              <span className="step-number">{step.number}</span>
-              <div className="step-symbol" aria-hidden="true">
-                {step.number === "01" ? "◖" : step.number === "02" ? "✦" : "◉"}
+        <div className="feature-grid">
+          {features.map((feature) => (
+            <article className={`feature-card feature-card--${feature.color}`} key={feature.number}>
+              <span className="feature-number">{feature.number}</span>
+              <div className="feature-art">
+                <Image src={feature.image} alt={feature.imageAlt} width={1536} height={1536} />
+                <span className="feature-sparkle" aria-hidden="true">✳</span>
               </div>
-              <h3>{step.title}</h3>
-              <p>{step.description}</p>
+              <div className="feature-copy">
+                <span className="feature-label">{feature.label}</span>
+                <h3>{feature.title}</h3>
+                <p>{feature.description}</p>
+              </div>
             </article>
           ))}
         </div>
@@ -229,16 +230,36 @@ export default function Home() {
         </div>
         <div className="faq-list">
           <details>
-            <summary>Which languages can I learn right now?</summary>
-            <p>Gujarati is the first learning journey. We’ll add other heritage languages only when their lessons and learning experience are ready.</p>
+            <summary>How do I choose a language to learn?</summary>
+            <p>Choose the one you’d most like to speak with family and community. The language picker shows which learning journeys are ready, and more will be added over time.</p>
           </details>
           <details>
-            <summary>Do I need to already know Gujarati?</summary>
-            <p>No. Lessons are designed for beginners as well as learners who understand some Gujarati but want to feel more confident speaking.</p>
+            <summary>Do I need to already know the language?</summary>
+            <p>No. Learners can start with the basics or build confidence speaking a language they already understand a little.</p>
           </details>
           <details>
-            <summary>How do the speaking activities work?</summary>
-            <p>Listen to a short prompt, try saying a response, and get encouraging feedback with a chance to replay and try again.</p>
+            <summary>What makes learning feel fun for kids?</summary>
+            <p>Children explore familiar stories, collect small wins, hear their guide speak, and practice useful phrases they can share with family.</p>
+          </details>
+          <details>
+            <summary>Can our family language be part of the lessons?</summary>
+            <p>That’s the heart of the experience. Lessons draw on family moments, traditions, and everyday conversations so new words feel connected to real life.</p>
+          </details>
+          <details>
+            <summary>Which language should I choose first?</summary>
+            <p>Choose the language you’d most like to speak with family and community. Start with a journey marked available in the picker; more will be added as they’re ready.</p>
+          </details>
+          <details>
+            <summary>Can children learn at their own pace?</summary>
+            <p>Yes. Lessons are short, learners can replay and retry, and progress is built around steady practice rather than pressure.</p>
+          </details>
+          <details>
+            <summary>How does progress work?</summary>
+            <p>Children practice a little at a time, revisit lessons whenever they like, and celebrate each step they complete.</p>
+          </details>
+          <details>
+            <summary>Can families join in?</summary>
+            <p>Absolutely. Learners can bring a phrase into a real conversation at home and share the stories and traditions that matter to their family.</p>
           </details>
         </div>
       </section>
@@ -249,7 +270,7 @@ export default function Home() {
           <span>apni boli</span>
         </a>
         <p>Keep the language of home close.</p>
-        <span className="footer-note">Gujarati is our first journey.</span>
+        <span className="footer-note">A little closer to your roots, every day.</span>
       </footer>
     </main>
   );

@@ -1,5 +1,6 @@
 export type SupportLanguage = "en" | "hi";
 export type LearnerLevel = "beginner" | "understands";
+export type LearningLanguage = "gu";
 
 export type Localized = {
   en: string;
@@ -8,6 +9,7 @@ export type Localized = {
 
 export type LearnerProfile = {
   nickname?: string;
+  learningLanguage: LearningLanguage;
   supportLanguage: SupportLanguage;
   level: LearnerLevel;
 };

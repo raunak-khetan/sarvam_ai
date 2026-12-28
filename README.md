@@ -21,8 +21,8 @@ Many children growing up in a language different from the one spoken by their fa
 Apni Boli helps learners reconnect with a heritage language through:
 
 1. **A culturally grounded guide** — for the first Gujarati journey, a warm, patient AI grandmother and conversation partner.
-2. **Stories from Our Roots** — short culturally grounded stories that introduce useful Gujarati words and phrases naturally.
-3. **Speak to Unlock** — the learner speaks a phrase or answers a question to complete a story challenge and unlock the next learning step.
+2. **Story Boards from Our Roots** — replayable, illustrated folk-story-inspired tales connect Gujarati with family moments, traditions, and values.
+3. **Tell it back** — after listening, the learner retells the story in Gujarati. AI checks whether the main idea fits the story and gives gentle feedback without grading accent or exact wording.
 
 ### Product principles
 
@@ -107,22 +107,22 @@ Possible first stories:
 2. **Family Dinner** — food, asking for something, saying you are hungry, thanking family.
 3. **Visiting Dadi** — greetings, asking how someone is, talking about school or daily life.
 
-Each story should contain:
+Each story board should contain:
 
 - Story title and short description
 - A culturally appropriate illustration or visual
-- A short narration in Gujarati
+- A replayable Gujarati narration with a support-language summary
 - A support-language explanation
-- Three to five target phrases
-- Phrase meanings
-- One or more speaking challenges
-- A completion state and next-story unlock condition
+- A visual story card and a spoken-retelling prompt
+- AI feedback based on story meaning
+- Optional phrase practice drawn from the story
+- A visible review state until a fluent speaker approves new Gujarati narration
 
-Keep stories short enough to complete in a few minutes.
+Keep tales rich enough to remember but short enough to finish in a few minutes. Present one featured story board at a time, with replay always available. Phrase drills can support a story, but should not replace the story and retelling loop.
 
 ### 3.3 Speak to Unlock
 
-The learner must speak to complete a challenge and progress.
+The learner can speak to retell a story and receive feedback on whether the retelling matches its events and meaning.
 
 Flow:
 
@@ -130,14 +130,11 @@ Flow:
 2. The learner taps the microphone and speaks.
 3. The app records the audio and sends it to Saaras v4.
 4. Saaras returns a transcript, subject to the API's supported output and configuration.
-5. The evaluator compares the transcript with the lesson's expected meaning, accepted answers, and target phrase.
-6. The learner receives one of three outcomes:
-   - **Correct / meaning communicated:** celebrate and continue.
-   - **Almost correct:** give a gentle correction or hint and allow another attempt.
-   - **Unclear / unrelated:** replay the phrase, offer a simpler prompt, and let the learner retry.
-7. Save progress and unlock the next challenge or story when the completion rule is met.
+5. The story evaluator compares the transcript with the story events and central idea.
+6. The learner hears whether the retelling fits, with encouragement to replay and try again if it missed the story.
+7. Keep the transcript available for the learner to review or edit before evaluation.
 
-Do not require exact sentence matching. A learner should be able to use a valid alternative Gujarati expression if it communicates the expected meaning.
+Do not require exact sentence matching. Accept short retellings that accurately mention a central event or idea. Ignore accent and small grammar slips.
 
 ### 3.4 Learning Progress
 
@@ -213,9 +210,18 @@ Navigates to the lesson/story player.
 
 ### Page 5: Story Player / Phrase Learning
 
-Purpose: listen, understand, and practice target phrases.
+Purpose: make the story the main learning experience, then invite a spoken retelling.
 
-For each phrase:
+Elements:
+- A warm illustrated story board with the complete Gujarati tale
+- Replayable narration and support-language story context
+- A visible fluent-speaker review state for draft content
+- A longer microphone recording so the learner can retell the story
+- Gujarati transcript the learner can review or edit
+- Kind AI feedback on whether the retelling fits the story
+- Optional phrase practice as a supporting activity
+
+Optional phrase practice can include:
 - Gujarati phrase in Gujarati script
 - Optional transliteration if useful for beginners
 - Support-language meaning

@@ -1,14 +1,10 @@
-import { notFound } from "next/navigation";
-import SpeakChallenge from "@/app/story/[id]/speak/speak-challenge";
-import { getStoryById } from "@/lib/content";
+import { notFound, redirect } from "next/navigation";
+import { isKnownStoryId } from "@/lib/content";
 
 export default async function SpeakPage({ params }: PageProps<"/story/[id]/speak">) {
   const { id } = await params;
-  const story = getStoryById(id);
-
-  if (!story) {
+  if (!isKnownStoryId(id)) {
     notFound();
   }
-
-  return <SpeakChallenge story={story} />;
+  redirect(`/story/${id}`);
 }

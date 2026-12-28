@@ -60,7 +60,7 @@ export default function OnboardingPage() {
           <p className="eyebrow">Start with your roots</p>
           <h1 id="onboarding-title">Choose the language<br />you want to bring closer.</h1>
           <p>
-            Learn through familiar stories, everyday phrases, and kind speaking practice.
+            Explore familiar stories, listen in your chosen language, and retell each tale in your own way.
             We’re beginning with Gujarati, with more native languages to come.
           </p>
           <div className="onboarding-guide">
@@ -115,7 +115,7 @@ export default function OnboardingPage() {
                 />
                 <span className="choice-indicator" aria-hidden="true" />
                 <span className="choice-title">English</span>
-                <span className="choice-description">Explain new phrases in English</span>
+                <span className="choice-description">Story context and gentle guidance in English</span>
               </label>
               <label className={`choice-card ${supportLanguage === "hi" ? "choice-card--selected" : ""}`}>
                 <input
@@ -127,7 +127,7 @@ export default function OnboardingPage() {
                 />
                 <span className="choice-indicator" aria-hidden="true" />
                 <span className="choice-title">हिन्दी</span>
-                <span className="choice-description">हिन्दी में अर्थ और मदद</span>
+                <span className="choice-description">हिन्दी में कहानी और मदद</span>
               </label>
             </div>
           </fieldset>
@@ -136,25 +136,13 @@ export default function OnboardingPage() {
             <legend className="field-label">Where are you starting with Gujarati?</legend>
             <div className="choice-grid">
               <label className={`choice-card ${level === "beginner" ? "choice-card--selected" : ""}`}>
-                <input
-                  type="radio"
-                  name="level"
-                  value="beginner"
-                  checked={level === "beginner"}
-                  onChange={() => setLevelDraft("beginner")}
-                />
+                <input type="radio" name="level" value="beginner" checked={level === "beginner"} onChange={() => setLevelDraft("beginner")} />
                 <span className="choice-indicator" aria-hidden="true" />
                 <span className="choice-title">I’m a beginner</span>
                 <span className="choice-description">I know a few words or I’m starting fresh.</span>
               </label>
               <label className={`choice-card ${level === "understands" ? "choice-card--selected" : ""}`}>
-                <input
-                  type="radio"
-                  name="level"
-                  value="understands"
-                  checked={level === "understands"}
-                  onChange={() => setLevelDraft("understands")}
-                />
+                <input type="radio" name="level" value="understands" checked={level === "understands"} onChange={() => setLevelDraft("understands")} />
                 <span className="choice-indicator" aria-hidden="true" />
                 <span className="choice-title">I understand some</span>
                 <span className="choice-description">I want to feel more confident speaking.</span>

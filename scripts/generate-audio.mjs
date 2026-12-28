@@ -39,6 +39,7 @@ function speakableLines(story) {
     lines.push({ contentId, text: spoken, fileName: contentId.replace(/:/g, "-") });
   };
 
+  add(`${story.id}:story`, story.narration?.gujarati ?? "");
   add(`${story.id}:intro`, story.intro.gujarati);
   for (const phrase of story.phrases) {
     add(`${story.id}:${phrase.id}`, phrase.gujarati);
@@ -62,7 +63,7 @@ async function fileExists(filePath) {
 async function synthesize(text) {
   const apiKey = process.env.SARVAM_API_KEY?.trim();
   if (!apiKey) {
-    throw new Error("Set SARVAM_API_KEY in frontend/.env.local before generating audio.");
+    throw new Error("Set SARVAM_API_KEY in .env.local before generating audio.");
   }
 
   const body = JSON.stringify({

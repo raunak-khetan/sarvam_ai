@@ -55,6 +55,8 @@ function speakableLine(contentId: string, text: string): SpeakableLine | null {
 
 export function listSpeakableLines(story: Story = uttarayanStory): SpeakableLine[] {
   const lines: SpeakableLine[] = [];
+  const narration = story.narration && speakableLine(`${story.id}:story`, story.narration.gujarati);
+  if (narration) lines.push(narration);
   const intro = speakableLine(`${story.id}:intro`, story.intro.gujarati);
   if (intro) lines.push(intro);
 

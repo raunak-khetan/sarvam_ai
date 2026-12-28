@@ -21,7 +21,7 @@ const notoGujarati = Noto_Sans_Gujarati({
 export const metadata: Metadata = {
   title: "Apni Boli — The language of home, reimagined",
   description:
-    "Learn your native or heritage language through familiar stories, everyday phrases, and speaking practice. Start with Gujarati and reconnect with the language of home.",
+    "Learn your native or heritage language through replayable family stories and spoken retellings. Start with Gujarati and reconnect with the language of home.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

@@ -42,6 +42,12 @@ export type Story = {
     gujarati: string;
     support: Localized;
   };
+  narration?: {
+    title: Localized;
+    gujarati: string;
+    support: Localized;
+    reviewed: boolean;
+  };
   phrases: Phrase[];
   challenges: Challenge[];
   reviewed: boolean;

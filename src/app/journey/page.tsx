@@ -77,20 +77,13 @@ export default function JourneyPage() {
   }
 
   const greetingName = profile.nickname || "friend";
-  const levelDescription =
-    profile.level === "beginner"
-      ? "Starting fresh"
-      : "Building speaking confidence";
   const language = profile.supportLanguage;
   const levelsDone = progress.completedLevels.length;
-  const nextLevel =
-    allLevels.find((item) => isLevelUnlocked(item.level, progress) && !progress.completedLevels.includes(item.level))
-      ?.level ?? 1;
-  const completedCount = progress.completedStories.length;
+  const nextLevel = allLevels.find((item) =>
+    isLevelUnlocked(item.level, progress) && !progress.completedLevels.includes(item.level),
+  )?.level ?? 1;
   const progressPercent = Math.round((levelsDone / allLevels.length) * 100);
-  const phrasesPracticed = allStories
-    .filter((story) => progress.completedStories.includes(story.id))
-    .reduce((sum, story) => sum + story.phrases.length, 0);
+  const storiesAvailable = allStories.length;
 
   return (
     <main className="app-shell journey-shell">
@@ -104,11 +97,11 @@ export default function JourneyPage() {
 
       <section className="journey-welcome">
         <div className="welcome-copy">
-          <p className="eyebrow">Your Gujarati journey</p>
+          <p className="eyebrow">Your story journey</p>
           <h1>Namaste, {greetingName}.</h1>
-          <p>Dadi’s saved you a spot. Let’s bring a few more words into your day.</p>
+          <p>Dadi’s saved you a spot. Pick a story, settle in, and tell it back in your language.</p>
           <div className="learner-tags">
-            <span>{levelDescription}</span>
+            <span>Stories from home</span>
             <span>{profile.supportLanguage === "en" ? "English support" : "हिन्दी में मदद"}</span>
           </div>
         </div>
@@ -125,10 +118,10 @@ export default function JourneyPage() {
         </div>
       </section>
 
-      <section className="progress-overview" aria-label="50-level speaking path">
+      <section className="progress-overview" aria-label="50-level speaking game">
         <div className="progress-heading">
           <div>
-            <p className="eyebrow">Mode 1 · Candy-Crush Speaking Path</p>
+            <p className="eyebrow">Mode 1 · Playful speaking game</p>
             <h2>50 Gujarati Levels</h2>
           </div>
           <span className="progress-count">{levelsDone} of {allLevels.length} levels cleared</span>
@@ -138,12 +131,12 @@ export default function JourneyPage() {
         </div>
         <div className="progress-stats">
           <div><strong>{levelsDone}</strong><span>Levels cleared</span></div>
-          <div><strong>{completedCount}</strong><span>Stories completed</span></div>
-          <div><strong>{phrasesPracticed}</strong><span>Story sentences</span></div>
+          <div><strong>{storiesAvailable}</strong><span>Story boards</span></div>
+          <div><strong>{storiesAvailable}</strong><span>Story boards</span></div>
         </div>
         <div className="journey-mode-actions">
           <Link className="button app-primary-button learn-next" href="/levels">
-            Open 50-Level Map <span aria-hidden="true">→</span>
+            Open 50-Level Game <span aria-hidden="true">→</span>
           </Link>
           <Link className="button learn-secondary" href={`/levels/${nextLevel}`}>
             Play Level {nextLevel}
@@ -154,15 +147,14 @@ export default function JourneyPage() {
       <section className="journey-stories" aria-labelledby="stories-title">
         <div className="progress-heading">
           <div>
-            <p className="eyebrow">Mode 2 · Daily Dadi Stories</p>
-            <h2 id="stories-title">Stories rooted in Gujarat.</h2>
+            <p className="eyebrow">Mode 2 · Story boards</p>
+            <h2 id="stories-title">Listen, imagine, and tell it back.</h2>
           </div>
           <span className="journey-language-pill"><span aria-hidden="true">✳</span> All stories open anytime</span>
         </div>
         <div className="journey-story-grid">
           {storyCards.map((card) => {
             const { story } = card;
-            const completed = progress.completedStories.includes(story.id);
             return (
               <article
                 className="journey-story-card journey-story-card--available"
@@ -182,14 +174,14 @@ export default function JourneyPage() {
                 <div className="journey-story-copy">
                   <div className="journey-story-meta">
                     <span className="story-label">{card.label}</span>
-                    <span className="available-badge">{completed ? "Completed ✓" : "Daily Story"}</span>
+                    <span className="available-badge">Story Board</span>
                   </div>
                   <h3>{story.title[language]}</h3>
-                  <p className="story-subtitle">{card.subtitle}</p>
+                  <p className="story-subtitle">{card.subtitle} · listen, read, retell</p>
                   <p>{story.description[language]}</p>
                   <Link className="first-story-note" href={`/story/${story.id}`}>
                     <span aria-hidden="true">✦</span>
-                    {completed ? "Read & play again" : "Listen to Dadi's story"}{" "}
+                    Open today’s story board{" "}
                     <span className="story-link-arrow" aria-hidden="true">→</span>
                   </Link>
                 </div>
@@ -200,7 +192,7 @@ export default function JourneyPage() {
       </section>
 
       <footer className="journey-footer">
-        <span>One phrase at a time, closer to home.</span>
+        <span>One story at a time, closer to home.</span>
         <Link href="/">Back to Apni Boli</Link>
       </footer>
     </main>

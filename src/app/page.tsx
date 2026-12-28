@@ -1,10 +1,11 @@
 import Image from "next/image";
+import Link from "next/link";
 
 const features = [
   {
     number: "01",
     title: "Stories kids can step into",
-    description: "Fly a kite, visit family, and join everyday moments where new words have a reason to be remembered.",
+    description: "Fly a kite, visit family, and step into everyday moments that bring a story to life.",
     image: "/kite.png",
     imageAlt: "A kite ready for a story in the sky",
     label: "Imagine · Explore · Play",
@@ -13,7 +14,7 @@ const features = [
   {
     number: "02",
     title: "A guide who cheers you on",
-    description: "Listen, try a phrase out loud, and get kind hints from a familiar, encouraging guide.",
+    description: "Listen to a familiar guide, tell the story back, and get kind encouragement as you go.",
     image: "/ai dadi.png",
     imageAlt: "Dadi, a warm learning guide",
     label: "Listen · Speak · Grow",
@@ -21,17 +22,17 @@ const features = [
   },
   {
     number: "03",
-    title: "Little wins that add up",
-    description: "Short speaking levels and gentle challenges help confidence grow one small step at a time.",
+    title: "Tell it back",
+    description: "Retell each story in your own words and get kind feedback about the moments you remembered.",
     image: "/roller.png",
     imageAlt: "Colorful rangoli decoration",
-    label: "Practice · Celebrate · Repeat",
+    label: "Listen · Imagine · Retell",
     color: "play",
   },
   {
     number: "04",
-    title: "Words for real family life",
-    description: "Learn phrases to share at the table, with grandparents, and in the moments that make a family yours.",
+    title: "Stories for real family life",
+    description: "Hear the kinds of stories and moments families love to share across generations.",
     image: "/dish.png",
     imageAlt: "A family meal",
     label: "Learn it · Bring it home",
@@ -49,8 +50,8 @@ export default function Home() {
         </a>
         <nav className="main-nav" aria-label="Main navigation">
           <a href="#approach">Our approach</a>
-          <a href="#levels">50 Levels</a>
-          <a href="#features">Ways to learn</a>
+          <a href="#stories">Story boards</a>
+          <a href="#features">Our approach</a>
           <a href="#faq">FAQs</a>
         </nav>
         <a className="header-cta" href="/onboarding">Choose your language <span aria-hidden="true">↗</span></a>
@@ -61,8 +62,8 @@ export default function Home() {
           <p className="eyebrow eyebrow-light">Your roots · Your language · Your story</p>
           <h1 id="hero-title">FIND YOUR WAY<br />BACK <span>TO HOME.</span></h1>
           <p className="hero-description">
-            Bring your family’s language closer through familiar stories, useful phrases,
-            and small conversations you can feel good about speaking.
+            Bring your family’s language closer through familiar stories and the moments
+            you can share with people you love.
           </p>
           <div className="hero-actions">
             <a className="button button-light" href="/onboarding">Choose a language <span aria-hidden="true">→</span></a>
@@ -146,7 +147,7 @@ export default function Home() {
             <h2>Make your language<br />part of the fun.</h2>
           </div>
           <p className="section-side-note">
-            Stories, playful practice, and real phrases help children build a connection
+            Stories, imagination, and playful retelling help children build a connection
             that feels joyful, personal, and theirs.
           </p>
         </div>
@@ -168,24 +169,24 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="modes-section" id="levels">
+      <section className="modes-section" id="stories">
         <div className="section-heading">
           <div>
-            <p className="eyebrow">Two gentle ways to learn</p>
-            <h2>Play through 50 levels.<br />Visit Dadi every day.</h2>
+            <p className="eyebrow">Two ways to keep your language close</p>
+            <h2>Play a little.<br />Live a story.</h2>
           </div>
           <p className="section-side-note">
-            Practice one real Gujarati sentence at a time to unlock new levels, or curl up
-            with a cultural story from Gujarat whenever you like.
+            Build confidence with a playful level path, or settle into an illustrated story
+            board and retell the moments that stayed with you.
           </p>
         </div>
         <div className="modes-grid">
           <article className="mode-card mode-card--levels">
-            <span className="story-label">Mode 01 · Step-by-step</span>
-            <h3>50-Level Speaking Path</h3>
+            <span className="story-label">Mode 01 · Playful path</span>
+            <h3>50-Level Speaking Game</h3>
             <p>
-              Start with an easy greeting on Level 1, speak it out loud, and unlock your way
-              all the way to Level 50 — just like your favorite level map.
+              Clear a small speaking challenge to move along the path, celebrate each win,
+              and build confidence at your own pace.
             </p>
             <div className="mini-level-trail" aria-hidden="true">
               <span className="mini-node mini-node--done">1 ★</span>
@@ -198,17 +199,16 @@ export default function Home() {
               <span className="mini-dots">···</span>
               <span className="mini-node mini-node--locked">50</span>
             </div>
-            <a className="button app-primary-button" href="/onboarding">
-              Try Level 1 <span aria-hidden="true">→</span>
-            </a>
+            <Link className="button app-primary-button" href="/levels">
+              Open the level game <span aria-hidden="true">→</span>
+            </Link>
           </article>
-
-          <article className="mode-card mode-card--stories">
-            <span className="story-label">Mode 02 · Rooted in Gujarat</span>
-            <h3>Daily Dadi Stories</h3>
+          <article className="mode-card mode-card--stories story-board-feature">
+            <span className="story-label">Mode 02 · One story board at a time</span>
+            <h3>Stories from the language of home</h3>
             <p>
-              Explore rooftops during Uttarayan, family dinners, and warm visits with Dadi —
-              everyday cultural moments you can listen to and speak along with anytime.
+              Step into an illustrated tale inspired by family life and culture. Listen,
+              follow along, replay a favorite moment, then tell Dadi what you remember.
             </p>
             <div className="mini-story-pills" aria-hidden="true">
               <span>🪁 Uttarayan</span>
@@ -216,7 +216,7 @@ export default function Home() {
               <span>🏡 Visiting Dadi</span>
             </div>
             <a className="button learn-secondary" href="/onboarding">
-              Meet Dadi <span aria-hidden="true">→</span>
+              Choose your story <span aria-hidden="true">→</span>
             </a>
           </article>
         </div>
@@ -239,11 +239,11 @@ export default function Home() {
           </details>
           <details>
             <summary>What makes learning feel fun for kids?</summary>
-            <p>Children explore familiar stories, collect small wins, hear their guide speak, and practice useful phrases they can share with family.</p>
+            <p>Children explore familiar stories, collect small wins, hear their guide speak, and retell what they remember in their own words.</p>
           </details>
           <details>
             <summary>Can our family language be part of the lessons?</summary>
-            <p>That’s the heart of the experience. Lessons draw on family moments, traditions, and everyday conversations so new words feel connected to real life.</p>
+            <p>That’s the heart of the experience. Stories draw on family moments and traditions so learning feels connected to real life.</p>
           </details>
           <details>
             <summary>Which language should I choose first?</summary>
@@ -251,7 +251,7 @@ export default function Home() {
           </details>
           <details>
             <summary>Can children learn at their own pace?</summary>
-            <p>Yes. Lessons are short, learners can replay and retry, and progress is built around steady practice rather than pressure.</p>
+            <p>Yes. Stories are short, children can replay and retell them, and progress comes through steady curiosity rather than pressure.</p>
           </details>
           <details>
             <summary>How does progress work?</summary>
@@ -259,7 +259,7 @@ export default function Home() {
           </details>
           <details>
             <summary>Can families join in?</summary>
-            <p>Absolutely. Learners can bring a phrase into a real conversation at home and share the stories and traditions that matter to their family.</p>
+            <p>Absolutely. Families can listen together, share their own memories, and invite children to retell a story in their own way.</p>
           </details>
         </div>
       </section>

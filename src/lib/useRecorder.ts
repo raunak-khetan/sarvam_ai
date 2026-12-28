@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 
-const MAX_RECORDING_MS = 15_000;
+const DEFAULT_MAX_RECORDING_MS = 15_000;
 
 export type RecorderStatus = "idle" | "recording" | "denied" | "unsupported" | "error";
 export type RecorderStart = "started" | "denied" | "unsupported" | "error";
@@ -13,7 +13,7 @@ function preferredMimeType(): string {
   return types.find((type) => MediaRecorder.isTypeSupported(type)) ?? "";
 }
 
-export function useRecorder(onClip: (blob: Blob | null) => void) {
+export function useRecorder(onClip: (blob: Blob | null) => void, maxRecordingMs = DEFAULT_MAX_RECORDING_MS) {
   const [status, setStatus] = useState<RecorderStatus>("idle");
   const [elapsedMs, setElapsedMs] = useState(0);
   const onClipRef = useRef(onClip);
@@ -90,7 +90,7 @@ export function useRecorder(onClip: (blob: Blob | null) => void) {
       tickTimerRef.current = window.setInterval(() => {
         setElapsedMs(Date.now() - startedAt);
       }, 200);
-      stopTimerRef.current = window.setTimeout(finishRecording, MAX_RECORDING_MS);
+      stopTimerRef.current = window.setTimeout(finishRecording, maxRecordingMs);
       return "started";
     } catch (error) {
       const name = error instanceof DOMException ? error.name : "";
@@ -105,7 +105,7 @@ export function useRecorder(onClip: (blob: Blob | null) => void) {
 
   return {
     status,
-    secondsLeft: Math.max(0, Math.ceil((MAX_RECORDING_MS - elapsedMs) / 1000)),
+    secondsLeft: Math.max(0, Math.ceil((maxRecordingMs - elapsedMs) / 1000)),
     start,
     stop: finishRecording,
   };

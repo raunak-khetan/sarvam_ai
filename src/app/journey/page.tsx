@@ -25,7 +25,6 @@ import {
   subscribeToProgress,
 } from "@/lib/progress";
 import { getLearningLanguage } from "@/lib/languages";
-import SignOutButton from "@/components/SignOutButton";
 
 const storyCards = [
   {
@@ -119,7 +118,6 @@ export default function JourneyPage() {
           <span className="wordmark-mark" aria-hidden="true">✳</span>
           <span>apni boli</span>
         </Link>
-        <div className="journey-account-actions"><Link className="settings-link" href="/onboarding?edit=1">Edit my profile</Link><SignOutButton /></div>
       </header>
 
       <section className="journey-welcome">

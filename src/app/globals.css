@@ -59,30 +59,32 @@ a {
 .wordmark {
   display: inline-flex;
   align-items: center;
-  gap: 9px;
-  font-size: 19px;
-  font-weight: 800;
-  letter-spacing: -0.06em;
+  gap: 11px;
+  font-size: 22px;
+  font-weight: 850;
+  letter-spacing: -0.065em;
   white-space: nowrap;
 }
 
 .wordmark-mark {
-  width: 29px;
-  height: 29px;
+  width: 36px;
+  height: 36px;
   display: grid;
   place-items: center;
   border-radius: 50%;
-  background: var(--cream);
+  border: 1px solid rgb(255 255 255 / 75%);
+  background: radial-gradient(circle at 35% 25%, white, #e6eaff 75%);
   color: var(--blue);
-  font-size: 17px;
+  font-size: 21px;
   letter-spacing: 0;
+  box-shadow: 0 4px 12px rgb(23 36 105 / 18%);
 }
 
 .main-nav {
   display: flex;
   align-items: center;
   gap: clamp(18px, 3vw, 42px);
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
 }
 
@@ -105,7 +107,7 @@ a {
   gap: 12px;
   padding: 0 19px;
   border-radius: 999px;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 700;
   transition: transform 160ms ease, box-shadow 160ms ease;
 }
@@ -113,6 +115,32 @@ a {
 .header-cta {
   background: white;
   color: var(--ink);
+}
+
+.home-account-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.home-signout-button {
+  min-height: 42px;
+  padding: 0 16px;
+  border: 1px solid rgb(255 255 255 / 58%);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 10%);
+  color: white;
+  cursor: pointer;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  transition: background 160ms ease, transform 160ms ease;
+}
+
+.home-signout-button:hover {
+  transform: translateY(-1px);
+  background: rgb(255 255 255 / 20%);
 }
 
 .button:hover,
@@ -169,7 +197,7 @@ a {
   max-width: 440px;
   margin: 24px 0 0;
   color: #f0f2ff;
-  font-size: 16px;
+  font-size: 18px;
   line-height: 1.7;
 }
 
@@ -721,7 +749,7 @@ a {
 
 .feature-label {
   color: var(--blue-dark);
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 850;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -730,7 +758,7 @@ a {
 .feature-copy h3 {
   margin: 9px 0 8px;
   color: var(--ink);
-  font-size: 17px;
+  font-size: 19px;
   letter-spacing: -0.035em;
   line-height: 1.2;
 }
@@ -738,7 +766,7 @@ a {
 .feature-copy p {
   margin: 0;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.6;
 }
 
@@ -931,7 +959,7 @@ a {
   padding-right: 26px;
   color: var(--ink);
   cursor: pointer;
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 700;
   list-style: none;
 }
@@ -957,7 +985,7 @@ a {
 .faq-list details p {
   margin: 12px 0 0;
   color: var(--muted);
-  font-size: 13px;
+  font-size: 15px;
   line-height: 1.7;
 }
 
@@ -4089,6 +4117,33 @@ a {
 
   .site-header {
     min-height: 70px;
+    padding-right: 16px;
+    padding-left: 16px;
+    gap: 10px;
+  }
+
+  .site-header .wordmark {
+    gap: 7px;
+    font-size: 18px;
+  }
+
+  .site-header .wordmark-mark {
+    width: 31px;
+    height: 31px;
+    font-size: 18px;
+  }
+
+  .home-account-actions {
+    gap: 6px;
+  }
+
+  .home-account-actions .header-cta,
+  .home-signout-button {
+    min-height: 38px;
+    padding-right: 11px;
+    padding-left: 11px;
+    gap: 6px;
+    font-size: 12px;
   }
 
   .main-nav {

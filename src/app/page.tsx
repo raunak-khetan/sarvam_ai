@@ -1,5 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
+import SignOutButton from "@/components/SignOutButton";
+import { createClient } from "@/lib/supabase/server";
 
 const features = [
   {
@@ -40,7 +42,21 @@ const features = [
   },
 ];
 
-export default function Home() {
+export default async function Home() {
+  let accountState: "guest" | "profile-needed" | "ready" = "guest";
+  if (process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY) {
+    try {
+      const supabase = await createClient();
+      const { data: { user } } = await supabase.auth.getUser();
+      if (user) {
+        const { data: profile } = await supabase.from("learner_profiles").select("user_id").eq("user_id", user.id).maybeSingle();
+        accountState = profile ? "ready" : "profile-needed";
+      }
+    } catch {
+      accountState = "guest";
+    }
+  }
+
   return (
     <main className="site-frame">
       <header className="site-header">
@@ -54,7 +70,10 @@ export default function Home() {
           <a href="#personal-practice">Make your own phrase</a>
           <a href="#faq">FAQs</a>
         </nav>
-        <a className="header-cta" href="/auth?mode=signup">Create your learning profile <span aria-hidden="true">↗</span></a>
+        <div className="home-account-actions">
+          {accountState === "ready" ? <Link className="header-cta" href="/onboarding?edit=1">Edit profile <span aria-hidden="true">✎</span></Link> : accountState === "profile-needed" ? <Link className="header-cta" href="/onboarding">Finish profile <span aria-hidden="true">→</span></Link> : <Link className="header-cta" href="/auth">Sign in <span aria-hidden="true">↗</span></Link>}
+          {accountState !== "guest" && <SignOutButton className="home-signout-button" />}
+        </div>
       </header>
 
       <section className="hero" aria-labelledby="hero-title">
@@ -66,7 +85,7 @@ export default function Home() {
             and the words you want to say to people you love.
           </p>
           <div className="hero-actions">
-            <a className="button button-light" href="/auth?mode=signup">Start your journey <span aria-hidden="true">→</span></a>
+            <a className="button button-light" href="/journey">Start your journey <span aria-hidden="true">→</span></a>
             <a className="text-link text-link-light" href="#personal-practice">Practise your own words</a>
             <a className="text-link text-link-light" href="#approach">See how it works</a>
           </div>

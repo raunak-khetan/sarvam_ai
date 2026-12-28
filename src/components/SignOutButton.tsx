@@ -5,7 +5,7 @@ import { createClient } from "@/lib/supabase/client";
 import { saveLearnerProfile } from "@/lib/learner";
 import { hydrateProgress } from "@/lib/progress";
 
-export default function SignOutButton() {
+export default function SignOutButton({ className = "account-signout" }: { className?: string }) {
   const router = useRouter();
   async function signOut() {
     try {
@@ -19,5 +19,5 @@ export default function SignOutButton() {
       router.replace("/auth");
     }
   }
-  return <button className="account-signout" type="button" onClick={() => void signOut()}>Sign out</button>;
+  return <button className={className} type="button" onClick={() => void signOut()}>Sign out</button>;
 }

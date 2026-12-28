@@ -29,6 +29,7 @@ export default function OnboardingPage() {
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
   const [accountChecked, setAccountChecked] = useState(false);
+  const [editingProfile, setEditingProfile] = useState(false);
   const nickname = nicknameDraft ?? savedProfile?.nickname ?? "";
   const supportLanguage = supportLanguageDraft ?? savedProfile?.supportLanguage ?? "en";
   const learningLanguage = learningLanguageDraft ?? savedProfile?.learningLanguage ?? "gu-IN";
@@ -54,6 +55,7 @@ export default function OnboardingPage() {
           router.replace("/journey");
           return;
         }
+        setEditingProfile(Boolean(data && typeof data === "object" && "profile" in data && data.profile && editing));
         setAccountChecked(true);
       })
       .catch(() => {
@@ -121,8 +123,8 @@ export default function OnboardingPage() {
 
       <section className="onboarding-layout" aria-labelledby="onboarding-title">
         <div className="onboarding-intro">
-          <p className="eyebrow">Create your learning profile</p>
-          <h1 id="onboarding-title">Make this journey<br />your own.</h1>
+          <p className="eyebrow">{editingProfile ? "Your learner profile" : "Create your learning profile"}</p>
+          <h1 id="onboarding-title">{editingProfile ? <>Your journey,<br />your way.</> : <>Make this journey<br />your own.</>}</h1>
           <p>
             Tell Dadi which language you want to learn and how you like to learn. Your stories,
             speaking levels, and personal phrase practice will follow your choices.
@@ -219,7 +221,7 @@ export default function OnboardingPage() {
           {error && <p className="form-error" role="alert">{error}</p>}
 
           <button className="button app-primary-button" type="submit" disabled={saving}>
-            {saving ? "Saving your profile…" : "Save profile and begin"} <span aria-hidden="true">→</span>
+            {saving ? "Saving your profile…" : editingProfile ? "Save profile changes" : "Save profile and begin"} <span aria-hidden="true">→</span>
           </button>
           <p className="privacy-note">No full name or personal details needed. Your learning choices and progress are saved to your account.</p>
         </form>

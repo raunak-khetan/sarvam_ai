@@ -35,7 +35,7 @@ export default function AuthForm({ initialMode }: { initialMode: AuthMode }) {
       .then((data) => {
         if (!active || !data) return;
         const hasProfile = Boolean(data.profile);
-        router.replace(hasProfile ? nextPath() : "/onboarding");
+        router.replace(hasProfile ? "/" : "/onboarding");
       })
       .catch(() => undefined);
     return () => { active = false; };
@@ -65,7 +65,7 @@ export default function AuthForm({ initialMode }: { initialMode: AuthMode }) {
       window.dispatchEvent(new Event("apni-boli:auth-changed"));
       const response = await fetch("/api/account/bootstrap", { cache: "no-store" });
       const data: unknown = await response.json().catch(() => null);
-      if (response.ok && data && typeof data === "object" && "profile" in data && data.profile) router.push(nextPath());
+      if (response.ok && data && typeof data === "object" && "profile" in data && data.profile) router.push("/");
       else router.push("/onboarding");
     } catch (caught) {
       const detail = caught instanceof Error ? caught.message : "Please try again.";

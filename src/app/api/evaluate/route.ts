@@ -2,6 +2,8 @@ import { getChallengeById, getLevelByNumber, getStoryById } from "@/lib/content"
 import { evaluateChallenge } from "@/lib/evaluate";
 import { checkRateLimit, clientKey } from "@/lib/rate-limit";
 import { askSarvamEvaluator } from "@/lib/sarvam/evaluate-model";
+import { getLearningLanguage } from "@/lib/languages";
+import { translateLongText } from "@/lib/sarvam/translate";
 import type { Challenge, Story, SupportLanguage } from "@/lib/types";
 
 export const runtime = "nodejs";
@@ -32,6 +34,7 @@ export async function POST(request: Request) {
     levelNumber?: unknown;
     transcript?: unknown;
     supportLanguage?: unknown;
+    learningLanguage?: unknown;
     attempt?: unknown;
   };
 
@@ -44,6 +47,10 @@ export async function POST(request: Request) {
   }
 
   const supportLanguage: SupportLanguage = payload.supportLanguage === "hi" ? "hi" : "en";
+  const learningLanguage = getLearningLanguage(payload.learningLanguage ?? "gu-IN");
+  if (!learningLanguage) {
+    return Response.json({ error: "Choose a supported learning language." }, { status: 400 });
+  }
   const attempt =
     typeof payload.attempt === "number" && Number.isFinite(payload.attempt) && payload.attempt >= 0
       ? Math.floor(payload.attempt)
@@ -116,6 +123,24 @@ export async function POST(request: Request) {
     return Response.json({ error: "Missing challenge details." }, { status: 400 });
   }
 
+  if (learningLanguage.code !== "gu-IN") {
+    try {
+      const [prompt, expectedMeaning, acceptedAnswers, localizedPhrases] = await Promise.all([
+        translateLongText(challenge.promptGujarati, "gu-IN", learningLanguage.code),
+        translateLongText(challenge.expectedMeaning, "en-IN", learningLanguage.code),
+        Promise.all(challenge.acceptedAnswers.map((answer) => translateLongText(answer, "gu-IN", learningLanguage.code))),
+        Promise.all(story.phrases.map((phrase) => translateLongText(phrase.gujarati, "gu-IN", learningLanguage.code))),
+      ]);
+      challenge = { ...challenge, promptGujarati: prompt, expectedMeaning, acceptedAnswers };
+      story = {
+        ...story,
+        phrases: story.phrases.map((phrase, index) => ({ ...phrase, gujarati: localizedPhrases[index] ?? phrase.gujarati })),
+      };
+    } catch {
+      return Response.json({ error: "We could not prepare this challenge in your selected language." }, { status: 502 });
+    }
+  }
+
   const result = await evaluateChallenge(
     {
       story,
@@ -123,9 +148,18 @@ export async function POST(request: Request) {
       transcript: payload.transcript,
       supportLanguage,
       attempt,
+      learningLanguage: learningLanguage.code,
     },
     askSarvamEvaluator,
   );
+
+  if (learningLanguage.code !== "gu-IN" && ["શાબાશ!", "ફરી બોલો", "ફરી પ્રયાસ કરો", "ચાલો સાથે બોલીએ"].includes(result.feedbackGujarati)) {
+    try {
+      result.feedbackGujarati = await translateLongText(result.feedbackGujarati, "gu-IN", learningLanguage.code);
+    } catch {
+      result.feedbackGujarati = "";
+    }
+  }
 
   return Response.json(result);
 }

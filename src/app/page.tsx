@@ -69,15 +69,15 @@ export default function Home() {
             <a className="button button-light" href="/onboarding">Choose a language <span aria-hidden="true">→</span></a>
             <a className="text-link text-link-light" href="#approach">See how it works</a>
           </div>
-          <p className="hero-note">Gujarati is the first language you can learn here.</p>
+          <p className="hero-note">Choose from 11 languages and find your way back to home.</p>
         </div>
 
-        <div className="hero-art" aria-label="Dadi, your AI guide for the Gujarati learning journey">
+        <div className="hero-art" aria-label="Dadi, your guide through stories in the language you choose">
           <div className="sun-orbit" aria-hidden="true" />
           <Image
             className="dadi-avatar"
             src="/ai%20dadi.png"
-            alt="Dadi, your friendly Gujarati learning guide"
+            alt="Dadi, your friendly language learning guide"
             width={1536}
             height={1536}
             priority

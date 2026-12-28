@@ -24,6 +24,7 @@ import {
 } from "@/lib/progress";
 import { useRecorder } from "@/lib/useRecorder";
 import type { EvalResult, LevelItem, SupportLanguage } from "@/lib/types";
+import { getLearningLanguage } from "@/lib/languages";
 
 type LevelPlayerProps = {
   levelItem: LevelItem;
@@ -112,9 +113,50 @@ export default function LevelPlayer({ levelItem, totalLevels }: LevelPlayerProps
   const [evaluation, setEvaluation] = useState<EvalResult | null>(null);
   const [attempt, setAttempt] = useState(0);
   const [notice, setNotice] = useState("");
+  const [localizedPhrase, setLocalizedPhrase] = useState<string>(levelItem.gujarati);
+  const [localizedAnswers, setLocalizedAnswers] = useState<string[]>(levelItem.acceptedAnswers);
+  const [localizedLanguage, setLocalizedLanguage] = useState<string | null>(null);
+  const [languageError, setLanguageError] = useState("");
 
   const language: SupportLanguage = profile?.supportLanguage ?? "en";
   const text = copy[language];
+  const hasProfile = profile !== null;
+  const learningLanguage = profile?.learningLanguage ?? "gu-IN";
+  const languageInfo = getLearningLanguage(learningLanguage);
+  const phrase = learningLanguage === "gu-IN" ? levelItem.gujarati : localizedPhrase;
+  const answers = learningLanguage === "gu-IN" ? levelItem.acceptedAnswers : localizedAnswers;
+  const languageLoading = learningLanguage !== "gu-IN" && localizedLanguage !== learningLanguage && !languageError;
+  const audioFileName = learningLanguage === "gu-IN" ? levelItem.id : `${levelItem.id}-${learningLanguage}`;
+
+  useEffect(() => {
+    if (!hasProfile) return;
+    let active = true;
+    if (learningLanguage === "gu-IN") return;
+    fetch("/api/level-language", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ levelNumber: levelItem.level, learningLanguage }),
+    })
+      .then(async (response) => {
+        const data: unknown = await response.json().catch(() => null);
+        if (!response.ok || !data || typeof data !== "object" || !("phrase" in data) || typeof data.phrase !== "string" || !("acceptedAnswers" in data) || !Array.isArray(data.acceptedAnswers)) {
+          throw new Error(text.speechError);
+        }
+        return data as { phrase: string; acceptedAnswers: string[] };
+      })
+      .then((data) => {
+        if (!active) return;
+        setLocalizedPhrase(data.phrase);
+        setLocalizedAnswers(data.acceptedAnswers);
+        setLocalizedLanguage(learningLanguage);
+      })
+      .catch(() => {
+        if (active) setLanguageError("We could not prepare this level in your selected language yet.");
+      })
+    return () => {
+      active = false;
+    };
+  }, [hasProfile, learningLanguage, levelItem.level, text.speechError]);
 
   useEffect(() => {
     if (!profile) {
@@ -136,6 +178,7 @@ export default function LevelPlayer({ levelItem, totalLevels }: LevelPlayerProps
         levelNumber: levelItem.level,
         transcript,
         supportLanguage: language,
+        learningLanguage,
         attempt,
       }),
     });
@@ -184,6 +227,7 @@ export default function LevelPlayer({ levelItem, totalLevels }: LevelPlayerProps
       const mimeType = blob.type || "audio/webm";
       const extension = mimeType.includes("mp4") ? "mp4" : "webm";
       form.append("audio", new File([blob], `speech.${extension}`, { type: mimeType }));
+      form.append("learningLanguage", learningLanguage);
 
       const sttRes = await fetch("/api/stt", { method: "POST", body: form });
       const sttJson: unknown = await sttRes.json().catch(() => null);
@@ -221,10 +265,10 @@ export default function LevelPlayer({ levelItem, totalLevels }: LevelPlayerProps
 
   const recorder = useRecorder(handleClip);
 
-  if (!profile || !unlocked) {
+  if (!profile || !unlocked || languageLoading || languageError) {
     return (
       <main className="app-shell app-loading" aria-live="polite">
-        Opening Level {levelItem.level}…
+        {languageError || `Opening Level ${levelItem.level}…`}
       </main>
     );
   }
@@ -298,11 +342,9 @@ export default function LevelPlayer({ levelItem, totalLevels }: LevelPlayerProps
             </div>
           </div>
 
-          <div className="learn-words" lang="gu">
-            <p className="gujarati-display">{levelItem.gujarati}</p>
-            <p className="learn-transliteration" lang="en">
-              {levelItem.transliteration}
-            </p>
+          <div className="learn-words" lang={learningLanguage}>
+            <p className="gujarati-display">{phrase}</p>
+            {learningLanguage === "gu-IN" && <p className="learn-transliteration" lang="en">{levelItem.transliteration}</p>}
             <p className="learn-meaning">
               <span>{text.means}</span>
               {levelItem.meaning[language]}
@@ -317,6 +359,7 @@ export default function LevelPlayer({ levelItem, totalLevels }: LevelPlayerProps
               busyLabel={text.gettingVoice}
               playingLabel={text.playing}
               errorLabel={text.voiceError}
+              learningLanguage={learningLanguage}
             />
           </div>
 
@@ -359,7 +402,8 @@ export default function LevelPlayer({ levelItem, totalLevels }: LevelPlayerProps
             evaluation={evaluation}
             language={language}
             replayContentId={levelItem.id}
-            replayFileName={levelItem.id}
+            replayFileName={audioFileName}
+            learningLanguage={learningLanguage}
             isLastChallenge={isLastLevel}
             onContinue={() => {
               stopPlayback();
@@ -380,13 +424,14 @@ export default function LevelPlayer({ levelItem, totalLevels }: LevelPlayerProps
               type="button"
               className="button learn-secondary"
               disabled={evalState === "evaluating" || micPhase === "recording"}
-              onClick={() => void submitTranscript(levelItem.acceptedAnswers[0] ?? levelItem.gujarati)}
+              onClick={() => void submitTranscript(answers[0] ?? phrase)}
             >
               {text.demoButton}
             </button>
           </div>
 
-          {!levelItem.reviewed && <p className="story-review-note">{text.review}</p>}
+          {learningLanguage !== "gu-IN" && <p className="story-review-note">AI translation draft · awaiting review by a {languageInfo?.name ?? "native-language"} speaker.</p>}
+          {learningLanguage === "gu-IN" && !levelItem.reviewed && <p className="story-review-note">{text.review}</p>}
         </section>
       </div>
     </main>

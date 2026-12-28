@@ -117,7 +117,12 @@ export default function StoryIntro({ story }: StoryIntroProps) {
           <Link className="story-intro-back" href="/journey">{text.back}</Link>
         </div>
       </section>
-      <DailyStoryBoard story={story} supportLanguage={language} />
+      <DailyStoryBoard
+        key={`${story.id}:${profile.learningLanguage}`}
+        story={story}
+        supportLanguage={language}
+        learningLanguage={profile.learningLanguage}
+      />
     </main>
   );
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import type { LearningLanguage } from "@/lib/languages";
 
 type AudioButtonProps = {
   contentId: string;
@@ -9,6 +10,7 @@ type AudioButtonProps = {
   busyLabel: string;
   playingLabel: string;
   errorLabel: string;
+  learningLanguage?: LearningLanguage;
 };
 
 type AudioState = "idle" | "loading" | "playing" | "error";
@@ -20,6 +22,7 @@ export default function AudioButton({
   busyLabel,
   playingLabel,
   errorLabel,
+  learningLanguage = "gu-IN",
 }: AudioButtonProps) {
   const [state, setState] = useState<AudioState>("idle");
   const [error, setError] = useState("");
@@ -55,7 +58,7 @@ export default function AudioButton({
     const response = await fetch("/api/tts", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ contentId }),
+      body: JSON.stringify({ contentId, learningLanguage }),
     });
     if (!response.ok) {
       const payload: unknown = await response.json().catch(() => null);

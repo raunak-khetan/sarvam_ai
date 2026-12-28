@@ -2,11 +2,13 @@
 
 import AudioButton from "@/components/AudioButton";
 import type { EvalResult, SupportLanguage } from "@/lib/types";
+import type { LearningLanguage } from "@/lib/languages";
 
 type FeedbackPanelProps = {
   state: "idle" | "evaluating" | "success" | "retry" | "needs_help";
   evaluation: EvalResult | null;
   language: SupportLanguage;
+  learningLanguage?: LearningLanguage;
   replayContentId?: string;
   replayFileName?: string;
   isLastChallenge: boolean;
@@ -44,6 +46,7 @@ export default function FeedbackPanel({
   state,
   evaluation,
   language,
+  learningLanguage = "gu-IN",
   replayContentId,
   replayFileName,
   isLastChallenge,
@@ -82,9 +85,9 @@ export default function FeedbackPanel({
     >
       <p className="feedback-badge">
         <span aria-hidden="true">{isPass ? "🎉 " : isHelp ? "💡 " : "💬 "}</span>
-        <span className="gujarati-inline" lang="gu">
+        {evaluation.feedbackGujarati && <span className="gujarati-inline" lang={learningLanguage}>
           {evaluation.feedbackGujarati}
-        </span>
+        </span>}
       </p>
 
       <p className="feedback-support">{evaluation.feedbackSupport}</p>
@@ -92,7 +95,7 @@ export default function FeedbackPanel({
       {evaluation.transcript && (
         <p className="feedback-transcript">
           <span>{text.heard}: </span>
-          <strong lang="gu">{evaluation.transcript}</strong>
+          <strong lang={learningLanguage}>{evaluation.transcript}</strong>
         </p>
       )}
 
@@ -112,6 +115,7 @@ export default function FeedbackPanel({
             busyLabel={text.gettingVoice}
             playingLabel={text.playing}
             errorLabel={text.voiceError}
+            learningLanguage={learningLanguage}
           />
           <p className="feedback-retry-note">{text.tryAgainNote}</p>
         </div>

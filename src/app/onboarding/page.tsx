@@ -11,6 +11,7 @@ import {
   subscribeToLearnerProfile,
 } from "@/lib/learner";
 import type { LearnerLevel, SupportLanguage } from "@/lib/types";
+import { getLearningLanguage, learningLanguages, type LearningLanguage } from "@/lib/languages";
 
 export default function OnboardingPage() {
   const router = useRouter();
@@ -22,10 +23,12 @@ export default function OnboardingPage() {
   const savedProfile = parseLearnerProfile(savedProfileData);
   const [nicknameDraft, setNicknameDraft] = useState<string | null>(null);
   const [supportLanguageDraft, setSupportLanguageDraft] = useState<SupportLanguage | null>(null);
+  const [learningLanguageDraft, setLearningLanguageDraft] = useState<LearningLanguage | null>(null);
   const [levelDraft, setLevelDraft] = useState<LearnerLevel | null>(null);
   const [error, setError] = useState("");
   const nickname = nicknameDraft ?? savedProfile?.nickname ?? "";
   const supportLanguage = supportLanguageDraft ?? savedProfile?.supportLanguage ?? "en";
+  const learningLanguage = learningLanguageDraft ?? savedProfile?.learningLanguage ?? "gu-IN";
   const level = levelDraft ?? savedProfile?.level ?? "beginner";
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -35,7 +38,7 @@ export default function OnboardingPage() {
     try {
       saveLearnerProfile({
         nickname: nickname.trim() || undefined,
-        learningLanguage: "gu",
+        learningLanguage,
         supportLanguage,
         level,
       });
@@ -60,8 +63,8 @@ export default function OnboardingPage() {
           <p className="eyebrow">Start with your roots</p>
           <h1 id="onboarding-title">Choose the language<br />you want to bring closer.</h1>
           <p>
-            Explore familiar stories, listen in your chosen language, and retell each tale in your own way.
-            We’re beginning with Gujarati, with more native languages to come.
+            Choose the language you want to bring closer. Stories, speaking practice, and a
+            familiar guide will follow your choice.
           </p>
           <div className="onboarding-guide">
             <span className="guide-sparkle" aria-hidden="true">✳</span>
@@ -73,18 +76,20 @@ export default function OnboardingPage() {
           <fieldset className="choice-fieldset">
             <legend className="field-label">Which language would you like to learn?</legend>
             <div className="choice-grid language-choice-grid">
-              <label className="choice-card choice-card--selected language-choice-card">
-                <input type="radio" name="learningLanguage" value="gu" checked readOnly />
-                <span className="choice-indicator" aria-hidden="true" />
-                <span className="choice-title">ગુજરાતી <span className="language-native-name">Gujarati</span></span>
-                <span className="choice-description">Available now · Stories, speaking, and family life</span>
-              </label>
-              <div className="choice-card language-choice-card language-choice-card--soon" aria-disabled="true">
-                <span className="language-soon-icon" aria-hidden="true">＋</span>
-                <span className="choice-title">More languages</span>
-                <span className="choice-description">More ways to reconnect are on the way</span>
-                <span className="language-coming-soon">Coming soon</span>
-              </div>
+              {learningLanguages.map((item) => (
+                <label key={item.code} className={`choice-card language-choice-card ${learningLanguage === item.code ? "choice-card--selected" : ""}`}>
+                  <input
+                    type="radio"
+                    name="learningLanguage"
+                    value={item.code}
+                    checked={learningLanguage === item.code}
+                    onChange={() => setLearningLanguageDraft(getLearningLanguage(item.code)?.code ?? "gu-IN")}
+                  />
+                  <span className="choice-indicator" aria-hidden="true" />
+                  <span className="choice-title">{item.nativeName}</span>
+                  <span className="choice-description">{item.name}</span>
+                </label>
+              ))}
             </div>
           </fieldset>
 
@@ -133,7 +138,7 @@ export default function OnboardingPage() {
           </fieldset>
 
           <fieldset className="choice-fieldset">
-            <legend className="field-label">Where are you starting with Gujarati?</legend>
+            <legend className="field-label">Where are you starting with {getLearningLanguage(learningLanguage)?.name}?</legend>
             <div className="choice-grid">
               <label className={`choice-card ${level === "beginner" ? "choice-card--selected" : ""}`}>
                 <input type="radio" name="level" value="beginner" checked={level === "beginner"} onChange={() => setLevelDraft("beginner")} />

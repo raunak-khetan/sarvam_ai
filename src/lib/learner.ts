@@ -1,4 +1,5 @@
 import type { LearnerProfile } from "@/lib/types";
+import { normalizeLearningLanguage } from "@/lib/languages";
 
 export type { LearnerProfile };
 
@@ -47,13 +48,13 @@ export function parseLearnerProfile(savedProfile: string | null): LearnerProfile
   };
   const nickname = profile.nickname;
   const supportLanguage = profile.supportLanguage;
-  const learningLanguage = profile.learningLanguage ?? "gu";
+  const learningLanguage = normalizeLearningLanguage(profile.learningLanguage ?? "gu-IN");
   const level = profile.level ?? profile.gujaratiLevel;
 
   if (
     (nickname !== undefined && typeof nickname !== "string") ||
     (supportLanguage !== "en" && supportLanguage !== "hi") ||
-    learningLanguage !== "gu" ||
+    learningLanguage === null ||
     (level !== "beginner" && level !== "understands")
   ) {
     return null;

@@ -1,5 +1,6 @@
 import "next/dist/compiled/server-only";
 import { sarvamFetch, SarvamApiError } from "@/lib/sarvam/client";
+import type { LearningLanguage } from "@/lib/languages";
 
 function readTranscript(value: unknown): string | null {
   if (typeof value !== "object" || value === null || !("transcript" in value)) {
@@ -9,14 +10,19 @@ function readTranscript(value: unknown): string | null {
   return typeof value.transcript === "string" ? value.transcript.trim() : null;
 }
 
-export async function transcribeGujarati(audio: Buffer, mimeType: string, fileName: string): Promise<string> {
+export async function transcribeSpeech(
+  audio: Buffer,
+  mimeType: string,
+  fileName: string,
+  languageCode: LearningLanguage,
+): Promise<string> {
   const model = process.env.SARVAM_STT_MODEL?.trim() || "saaras:v4";
 
   const response = await sarvamFetch("/speech-to-text", () => {
     const form = new FormData();
     form.append("model", model);
     form.append("mode", "transcribe");
-    form.append("language_code", "gu-IN");
+    form.append("language_code", languageCode);
     form.append("file", new Blob([new Uint8Array(audio)], { type: mimeType }), fileName);
     return { method: "POST", body: form };
   });
@@ -34,4 +40,8 @@ export async function transcribeGujarati(audio: Buffer, mimeType: string, fileNa
   }
 
   return transcript;
+}
+
+export function transcribeGujarati(audio: Buffer, mimeType: string, fileName: string): Promise<string> {
+  return transcribeSpeech(audio, mimeType, fileName, "gu-IN");
 }

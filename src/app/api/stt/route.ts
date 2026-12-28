@@ -1,6 +1,7 @@
 import { checkRateLimit, clientKey } from "@/lib/rate-limit";
 import { SarvamApiError } from "@/lib/sarvam/client";
-import { transcribeGujarati } from "@/lib/sarvam/stt";
+import { transcribeSpeech } from "@/lib/sarvam/stt";
+import { getLearningLanguage } from "@/lib/languages";
 
 export const runtime = "nodejs";
 
@@ -62,8 +63,11 @@ export async function POST(request: Request) {
   }
 
   if (audio.size > MAX_AUDIO_BYTES) {
-    return Response.json({ error: "That recording is too long. Say a short phrase." }, { status: 413 });
+    return Response.json({ error: "That recording is too long. Try a shorter retelling." }, { status: 413 });
   }
+
+  const language = getLearningLanguage(form.get("learningLanguage") ?? "gu-IN");
+  if (!language) return Response.json({ error: "Choose a supported learning language." }, { status: 400 });
 
   const mimeType = plainAudioType(audio.type);
   if (!mimeType) {
@@ -72,7 +76,7 @@ export async function POST(request: Request) {
 
   try {
     const bytes = Buffer.from(await audio.arrayBuffer());
-    const transcript = await transcribeGujarati(bytes, mimeType, `speech.${fileExtension(mimeType)}`);
+    const transcript = await transcribeSpeech(bytes, mimeType, `speech.${fileExtension(mimeType)}`, language.code);
     return Response.json({ transcript });
   } catch (error) {
     if (error instanceof SarvamApiError) {

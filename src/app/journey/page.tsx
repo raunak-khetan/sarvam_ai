@@ -24,6 +24,7 @@ import {
   parseProgress,
   subscribeToProgress,
 } from "@/lib/progress";
+import { getLearningLanguage } from "@/lib/languages";
 
 const storyCards = [
   {
@@ -78,6 +79,7 @@ export default function JourneyPage() {
 
   const greetingName = profile.nickname || "friend";
   const language = profile.supportLanguage;
+  const learningLanguage = getLearningLanguage(profile.learningLanguage);
   const levelsDone = progress.completedLevels.length;
   const nextLevel = allLevels.find((item) =>
     isLevelUnlocked(item.level, progress) && !progress.completedLevels.includes(item.level),
@@ -97,7 +99,7 @@ export default function JourneyPage() {
 
       <section className="journey-welcome">
         <div className="welcome-copy">
-          <p className="eyebrow">Your story journey</p>
+          <p className="eyebrow">Your {learningLanguage?.name ?? "language"} story journey</p>
           <h1>Namaste, {greetingName}.</h1>
           <p>Dadi’s saved you a spot. Pick a story, settle in, and tell it back in your language.</p>
           <div className="learner-tags">
@@ -122,7 +124,7 @@ export default function JourneyPage() {
         <div className="progress-heading">
           <div>
             <p className="eyebrow">Mode 1 · Playful speaking game</p>
-            <h2>50 Gujarati Levels</h2>
+            <h2>50 Speaking Levels</h2>
           </div>
           <span className="progress-count">{levelsDone} of {allLevels.length} levels cleared</span>
         </div>

@@ -1,5 +1,6 @@
 import "next/dist/compiled/server-only";
 import { sarvamFetch, SarvamApiError } from "@/lib/sarvam/client";
+import { getTtsSpeaker, type LearningLanguage } from "@/lib/languages";
 
 function readAudioBase64(value: unknown): string | null {
   if (typeof value !== "object" || value === null || !("audios" in value)) {
@@ -14,19 +15,22 @@ function readAudioBase64(value: unknown): string | null {
   return audios[0];
 }
 
-export async function synthesizeGujarati(text: string): Promise<Buffer> {
+export async function synthesizeSpeech(text: string, languageCode: LearningLanguage): Promise<Buffer> {
   const spoken = text.trim();
   if (!spoken || spoken.length > 2500) {
     throw new SarvamApiError("That lesson line cannot be spoken.", 400);
   }
 
   const model = process.env.SARVAM_TTS_MODEL?.trim() || "bulbul:v3";
-  const speaker = process.env.SARVAM_TTS_SPEAKER?.trim() || "roopa";
+  const languageSpeakerKey = `SARVAM_TTS_SPEAKER_${languageCode.replace("-", "_")}`;
+  const configuredSpeaker = process.env[languageSpeakerKey]?.trim() ||
+    (languageCode === "gu-IN" ? process.env.SARVAM_TTS_SPEAKER?.trim() : undefined);
+  const speaker = getTtsSpeaker(languageCode, model, configuredSpeaker);
   const response = await sarvamFetch("/text-to-speech", {
     method: "POST",
     body: JSON.stringify({
       text: spoken,
-      language_code: "gu-IN",
+      language_code: languageCode,
       model,
       speaker,
       pace: 0.9,
@@ -53,4 +57,8 @@ export async function synthesizeGujarati(text: string): Promise<Buffer> {
   }
 
   return audio;
+}
+
+export function synthesizeGujarati(text: string): Promise<Buffer> {
+  return synthesizeSpeech(text, "gu-IN");
 }

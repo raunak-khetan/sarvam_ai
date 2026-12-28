@@ -3,7 +3,9 @@ import path from "node:path";
 import { getSpeakableLine } from "@/lib/content";
 import { checkRateLimit, clientKey } from "@/lib/rate-limit";
 import { SarvamApiError } from "@/lib/sarvam/client";
-import { synthesizeGujarati } from "@/lib/sarvam/tts";
+import { synthesizeSpeech } from "@/lib/sarvam/tts";
+import { getLearningLanguage } from "@/lib/languages";
+import { translateLongText } from "@/lib/sarvam/translate";
 
 export const runtime = "nodejs";
 
@@ -58,16 +60,23 @@ export async function POST(request: Request) {
     return Response.json({ error: "Choose a lesson line to play." }, { status: 400 });
   }
 
+  const language = getLearningLanguage("learningLanguage" in requestBody ? requestBody.learningLanguage : "gu-IN");
+  if (!language) {
+    return Response.json({ error: "Choose a supported learning language." }, { status: 400 });
+  }
   const line = getSpeakableLine(requestBody.contentId);
   if (!line) {
     return Response.json({ error: "That lesson line is not ready yet." }, { status: 404 });
   }
 
-  const cached = await readCachedAudio(line.fileName);
+  const cached = language.code === "gu-IN" ? await readCachedAudio(line.fileName) : null;
   if (cached) return audioResponse(cached);
 
   try {
-    const audio = await synthesizeGujarati(line.text);
+    const spokenText = language.code === "gu-IN"
+      ? line.text
+      : await translateLongText(line.text, "gu-IN", language.code);
+    const audio = await synthesizeSpeech(spokenText, language.code);
     return audioResponse(audio);
   } catch (error) {
     if (error instanceof SarvamApiError) {

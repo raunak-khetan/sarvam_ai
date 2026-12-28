@@ -30,7 +30,7 @@ function providerError(status: number): SarvamApiError {
   return new SarvamApiError("Sarvam could not complete this request. Please try again.", 502);
 }
 
-export type SarvamEndpoint = "/v2/chat/completions" | "/text-to-speech" | "/speech-to-text";
+export type SarvamEndpoint = "/v2/chat/completions" | "/text-to-speech" | "/speech-to-text" | "/translate";
 
 async function requestOnce(
   endpoint: SarvamEndpoint,

@@ -4,7 +4,7 @@
 
 Apni Boli is a web-based, AI-assisted heritage-language learning experience for children and young people who are growing up with less access to the language spoken by their family and community. It helps learners reconnect with their people, culture, and roots through stories and speaking practice.
 
-The product is designed as a platform for learning native and heritage languages, not as a Gujarati-only product or a generic language-learning app. Gujarati is the first language we are validating. Its initial experience centers on a warm, culturally grounded guide who teaches through short stories, useful phrases, and speaking challenges. Future languages should be added only after their lesson content, voices, and complete learning pipeline are validated.
+The product is designed as a platform for learning native and heritage languages, not as a Gujarati-only product or a generic language-learning app. Learners can choose Gujarati, Hindi, Bengali, Kannada, Malayalam, Marathi, Odia, Punjabi, Tamil, Telugu, or English. Gujarati is the first authored journey; the existing stories and levels can be translated into the learner's selected language as clearly labeled drafts until a fluent speaker reviews them. Story narration, speech recognition, speech output, and answer evaluation follow the selected learning language. English or Hindi remains the support language for explanations in this demo.
 
 This README describes the product, website flow, features, model responsibilities, architecture, and implementation expectations. Use it as the project source of truth while building the application.
 
@@ -32,7 +32,7 @@ Apni Boli helps learners reconnect with a heritage language through:
 - Do not shame learners for mistakes or accents.
 - Accept semantically correct responses even if they differ from the expected exact sentence.
 - Use verified lesson content for teaching; AI can personalize the interaction but should not freely invent language-learning material without checks.
-- Build and validate the Gujarati MVP first. Do not claim support for other languages until their complete learning pipeline has been validated.
+- Mark machine-translated lesson content as a draft until a fluent speaker reviews it.
 
 ---
 
@@ -60,7 +60,7 @@ Do not add these unless requested later:
 - Leaderboards or competitive rankings
 - Social feeds or chat between learners
 - Multiple AI characters
-- Multiple supported languages before each language has a validated learning pipeline
+- Authored, reviewed story collections for every selected language (non-Gujarati content is currently translated draft material)
 - Complex grammar courses
 - Large reward economy or virtual shop
 - Parent dashboards with extensive analytics
@@ -171,12 +171,15 @@ Purpose: personalize the learner's first experience without a long setup.
 
 Inputs:
 - Learner display name or nickname (optional)
+- Learning language: Gujarati, Hindi, Bengali, Kannada, Malayalam, Marathi, Odia, Punjabi, Tamil, Telugu, or English
 - Support language: English or Hindi
-- Gujarati level:
-  - **Beginner:** I know very little Gujarati.
-  - **I understand Gujarati, but I struggle to speak.**
+- Learning level:
+  - **Beginner:** I know very little of this language.
+  - **I understand some, but I struggle to speak.**
 
 Do not ask for unnecessary personal data. For a child-focused product, avoid collecting full name, birth date, address, or other sensitive information in the MVP.
+
+The learning-language choice is saved in this browser and controls the lesson text, speech language, and response evaluation. Existing non-Gujarati stories and level prompts are generated as translation drafts and remain labeled for review. Navigation and support explanations currently use English or Hindi.
 
 After onboarding, save the minimal learning preferences and navigate to the home screen.
 

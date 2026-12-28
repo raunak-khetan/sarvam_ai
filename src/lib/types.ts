@@ -1,6 +1,8 @@
+import type { LearningLanguage } from "@/lib/languages";
+
 export type SupportLanguage = "en" | "hi";
 export type LearnerLevel = "beginner" | "understands";
-export type LearningLanguage = "gu";
+export type { LearningLanguage } from "@/lib/languages";
 
 export type Localized = {
   en: string;
@@ -43,6 +45,7 @@ export type Story = {
     support: Localized;
   };
   narration?: {
+    titleGujarati: string;
     title: Localized;
     gujarati: string;
     support: Localized;

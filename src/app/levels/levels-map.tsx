@@ -28,7 +28,7 @@ const copy = {
     backJourney: "Daily Dadi Stories",
     eyebrow: "50-Level Speaking Path",
     title: "Speak your way up!",
-    subtitle: "Clear each Gujarati sentence with Dadi to unlock the next stepping stone.",
+    subtitle: "Complete a short speaking challenge with Dadi to unlock the next stepping stone.",
     cleared: (done: number, total: number) => `${done} of ${total} levels cleared`,
     chapter: (num: number, name: string) => `Chapter ${num}: ${name}`,
     playNext: (num: number) => `Play Level ${num}`,

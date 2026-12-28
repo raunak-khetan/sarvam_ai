@@ -59,7 +59,7 @@ const copy = {
     listening: (seconds: number) => `Listening. ${seconds} seconds left. Tap to stop.`,
     demoTitle: "Demo mode",
     demoBody: "No mic handy? Test clearing this level with a sample answer.",
-    demoButton: "Use sample Gujarati answer",
+    demoButton: "Use a sample answer",
     review: "A Gujarati speaker is still reviewing these draft levels.",
   },
   hi: {
@@ -86,7 +86,7 @@ const copy = {
     listening: (seconds: number) => `सुन रहे हैं। ${seconds} सेकंड बाकी। रोकने के लिए दबाओ।`,
     demoTitle: "डेमो मोड",
     demoBody: "माइक नहीं है? नमूना जवाब से यह लेवल आज़माओ।",
-    demoButton: "नमूना गुजराती जवाब आज़माओ",
+    demoButton: "नमूना जवाब आज़माओ",
     review: "ये ड्राफ्ट लेवल अभी एक गुजराती जानने वाले व्यक्ति जाँच रहे हैं।",
   },
 } as const;
@@ -160,13 +160,13 @@ export default function LevelPlayer({ levelItem, totalLevels }: LevelPlayerProps
 
   useEffect(() => {
     if (!profile) {
-      router.replace("/onboarding");
+      router.replace(`/auth?next=${encodeURIComponent(`/levels/${levelItem.level}`)}`);
       return;
     }
     if (!unlocked) {
       router.replace("/levels");
     }
-  }, [profile, router, unlocked]);
+  }, [levelItem.level, profile, router, unlocked]);
 
   async function submitTranscript(transcript: string) {
     setEvalState("evaluating");

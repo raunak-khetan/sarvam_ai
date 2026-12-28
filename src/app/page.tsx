@@ -51,10 +51,10 @@ export default function Home() {
         <nav className="main-nav" aria-label="Main navigation">
           <a href="#approach">Our approach</a>
           <a href="#stories">Story boards</a>
-          <a href="#features">Our approach</a>
+          <a href="#personal-practice">Make your own phrase</a>
           <a href="#faq">FAQs</a>
         </nav>
-        <a className="header-cta" href="/onboarding">Choose your language <span aria-hidden="true">↗</span></a>
+        <a className="header-cta" href="/auth?mode=signup">Create your learning profile <span aria-hidden="true">↗</span></a>
       </header>
 
       <section className="hero" aria-labelledby="hero-title">
@@ -62,11 +62,12 @@ export default function Home() {
           <p className="eyebrow eyebrow-light">Your roots · Your language · Your story</p>
           <h1 id="hero-title">FIND YOUR WAY<br />BACK <span>TO HOME.</span></h1>
           <p className="hero-description">
-            Bring your family’s language closer through familiar stories and the moments
-            you can share with people you love.
+            Bring your family’s language closer through familiar stories, playful speaking,
+            and the words you want to say to people you love.
           </p>
           <div className="hero-actions">
-            <a className="button button-light" href="/onboarding">Choose a language <span aria-hidden="true">→</span></a>
+            <a className="button button-light" href="/auth?mode=signup">Start your journey <span aria-hidden="true">→</span></a>
+            <a className="text-link text-link-light" href="#personal-practice">Practise your own words</a>
             <a className="text-link text-link-light" href="#approach">See how it works</a>
           </div>
           <p className="hero-note">Choose from 11 languages and find your way back to home.</p>
@@ -125,7 +126,7 @@ export default function Home() {
             curiosity, creativity, and pride, while families keep the words they love in
             everyday life.
           </p>
-          <a className="vision-link" href="/onboarding">Find your first language <span aria-hidden="true">→</span></a>
+          <a className="vision-link" href="/auth?mode=signup">Find your first language <span aria-hidden="true">→</span></a>
         </div>
         <div className="vision-collage" aria-label="Stories and family moments that bring a language to life">
           <div className="vision-photo vision-photo--dadi">
@@ -181,6 +182,18 @@ export default function Home() {
           </p>
         </div>
         <div className="modes-grid">
+          <article className="mode-card mode-card--personal phrase-mode-card" id="personal-practice">
+            <span className="story-label">Mode 03 · Your words, your way</span>
+            <h3>Practise what you want to say</h3>
+            <p>
+              Write a thought in English or Hindi. Dadi will say it in the language you’re
+              learning, then listen as you try it and give you kind feedback.
+            </p>
+            <div className="phrase-mode-steps" aria-hidden="true"><span>Write</span><b>→</b><span>Listen</span><b>→</b><span>Speak</span></div>
+            <Link className="button app-primary-button" href="/auth?mode=signup&next=/practice">
+              Try your own phrase <span aria-hidden="true">→</span>
+            </Link>
+          </article>
           <article className="mode-card mode-card--levels">
             <span className="story-label">Mode 01 · Playful path</span>
             <h3>50-Level Speaking Game</h3>
@@ -215,7 +228,7 @@ export default function Home() {
               <span>🍽️ Family Dinner</span>
               <span>🏡 Visiting Dadi</span>
             </div>
-            <a className="button learn-secondary" href="/onboarding">
+            <a className="button learn-secondary" href="/auth?mode=signup">
               Choose your story <span aria-hidden="true">→</span>
             </a>
           </article>

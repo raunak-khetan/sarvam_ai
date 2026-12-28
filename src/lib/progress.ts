@@ -126,6 +126,18 @@ export function isStoryUnlocked(
 export function saveProgress(progress: Progress): void {
   window.localStorage.setItem(PROGRESS_STORAGE_KEY, JSON.stringify(progress));
   window.dispatchEvent(new Event(PROGRESS_UPDATED_EVENT));
+  void fetch("/api/account/progress", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ progress }),
+    keepalive: true,
+  }).catch(() => undefined);
+}
+
+export function hydrateProgress(raw: string | null): void {
+  if (raw === null) window.localStorage.removeItem(PROGRESS_STORAGE_KEY);
+  else window.localStorage.setItem(PROGRESS_STORAGE_KEY, JSON.stringify(parseProgress(raw)));
+  window.dispatchEvent(new Event(PROGRESS_UPDATED_EVENT));
 }
 
 export function subscribeToProgress(onChange: () => void): () => void {

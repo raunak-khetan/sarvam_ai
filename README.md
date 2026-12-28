@@ -23,6 +23,7 @@ Apni Boli helps learners reconnect with a heritage language through:
 1. **A culturally grounded guide** — for the first Gujarati journey, a warm, patient AI grandmother and conversation partner.
 2. **Story Boards from Our Roots** — replayable, illustrated folk-story-inspired tales connect Gujarati with family moments, traditions, and values.
 3. **Tell it back** — after listening, the learner retells the story in Gujarati. AI checks whether the main idea fits the story and gives gentle feedback without grading accent or exact wording.
+4. **Say what matters** — learners write a short thought in English or Hindi, hear it translated and spoken in their chosen learning language, then say it back for a gentle meaning check.
 
 ### Product principles
 
@@ -43,6 +44,7 @@ Build only the following for the first version:
 - One Gujarati AI grandmother character
 - Learner onboarding and a basic learning-level choice
 - A home/dashboard screen with story progress
+- A personal phrase practice space for learner-chosen thoughts
 - Three short Gujarati cultural stories
 - Three to five target phrases per story
 - Gujarati audio playback for the grandmother's narration and prompts
@@ -179,13 +181,19 @@ Inputs:
 
 Do not ask for unnecessary personal data. For a child-focused product, avoid collecting full name, birth date, address, or other sensitive information in the MVP.
 
-The learning-language choice is saved in this browser and controls the lesson text, speech language, and response evaluation. Existing non-Gujarati stories and level prompts are generated as translation drafts and remain labeled for review. Navigation and support explanations currently use English or Hindi.
+The learner profile and progress are stored in Supabase under the signed-in account. The learning-language choice controls lesson text, speech language, and response evaluation. Existing non-Gujarati stories and level prompts are generated as translation drafts and remain labeled for review. Navigation and support explanations currently use English or Hindi.
 
-After onboarding, save the minimal learning preferences and navigate to the home screen.
+New accounts complete profile setup once. Returning accounts load their saved profile and continue directly to their journey.
+
+### Account setup
+
+Configure `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` from the Supabase project in `.env.local`, then apply `supabase/migrations/20261227000000_learner_accounts.sql` in the Supabase SQL editor. The migration creates learner profile and progress tables with row-level security policies that limit access to the signed-in learner's own rows. The browser key is publishable; do not put a Supabase secret or service-role key in the app.
 
 ### Page 3: Home / Learning Journey
 
 Purpose: show the next activity and progress.
+
+The home page also links to **Say what matters**, a personal phrase flow that translates user-written English or Hindi into the learning language, plays it with speech synthesis, transcribes the learner's repeat, and evaluates whether the meaning fits. Phrase text is limited to 300 characters; uploaded audio is temporary and not stored.
 
 Elements:
 - Grandmother greeting personalized with nickname if provided

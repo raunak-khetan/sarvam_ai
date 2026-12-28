@@ -28,7 +28,7 @@ const copy = {
     backJourney: "Daily Dadi Stories",
     eyebrow: "50-Level Speaking Path",
     title: "Speak your way up!",
-    subtitle: "Complete a short speaking challenge with Dadi to unlock the next stepping stone.",
+    subtitle: "Practise a short phrase with Dadi to unlock the next stepping stone.",
     cleared: (done: number, total: number) => `${done} of ${total} levels cleared`,
     chapter: (num: number, name: string) => `Chapter ${num}: ${name}`,
     playNext: (num: number) => `Play Level ${num}`,
@@ -37,7 +37,7 @@ const copy = {
     backJourney: "दादी की कहानियाँ",
     eyebrow: "50-लेवल बोलने की यात्रा",
     title: "बोलते जाओ, आगे बढ़ो!",
-    subtitle: "अगला लेवल खोलने के लिए दादी के साथ हर गुजराती वाक्य बोलो।",
+    subtitle: "अगला लेवल खोलने के लिए दादी के साथ एक छोटा वाक्य बोलो।",
     cleared: (done: number, total: number) => `${total} में से ${done} लेवल पूरे`,
     chapter: (num: number, name: string) => `अध्याय ${num}: ${name}`,
     playNext: (num: number) => `लेवल ${num} खेलें`,
@@ -61,7 +61,7 @@ export default function LevelsMap({ levels }: LevelsMapProps) {
   const progress = parseProgress(savedProgress);
 
   useEffect(() => {
-    if (!profile) router.replace("/onboarding");
+    if (!profile) router.replace("/auth?next=/levels");
   }, [profile, router]);
 
   if (!profile) {

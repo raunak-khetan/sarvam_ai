@@ -20,7 +20,7 @@ export async function POST(request: Request) {
   if (!body || typeof body !== "object") {
     return Response.json({ error: "Choose a story to open." }, { status: 400 });
   }
-  const payload = body as { storyId?: unknown; learningLanguage?: unknown };
+  const payload = body as { storyId?: unknown; learningLanguage?: unknown; supportLanguage?: unknown; metadataOnly?: unknown };
   if (typeof payload.storyId !== "string") {
     return Response.json({ error: "Choose a story to open." }, { status: 400 });
   }
@@ -35,17 +35,23 @@ export async function POST(request: Request) {
     return Response.json({
       title: story.narration.titleGujarati,
       narrative: story.narration.gujarati,
+      description: story.description["en"],
+      intro: story.intro.support[payload.supportLanguage === "hi" ? "hi" : "en"],
       reviewed: story.narration.reviewed,
       translated: false,
     });
   }
 
   try {
-    const [title, narrative] = await Promise.all([
+    const supportLanguage = payload.supportLanguage === "hi" ? "hi" : "en";
+    const sourceSupportLanguage = supportLanguage === "hi" ? "hi-IN" : "en-IN";
+    const [title, description, intro, narrative] = await Promise.all([
       translateLongText(story.narration.title.en, "en-IN", language.code),
-      translateLongText(story.narration.gujarati, "gu-IN", language.code),
+      translateLongText(story.description[supportLanguage], sourceSupportLanguage, language.code),
+      translateLongText(story.intro.support[supportLanguage], sourceSupportLanguage, language.code),
+      payload.metadataOnly === true ? Promise.resolve("") : translateLongText(story.narration.gujarati, "gu-IN", language.code),
     ]);
-    return Response.json({ title, narrative, reviewed: false, translated: true });
+    return Response.json({ title, description, intro, narrative, reviewed: false, translated: true });
   } catch (error) {
     const status = error instanceof SarvamApiError ? error.status : 502;
     return Response.json({ error: "We could not prepare this story in that language yet. Please try again." }, { status });

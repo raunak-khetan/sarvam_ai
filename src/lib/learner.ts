@@ -6,8 +6,9 @@ export type { LearnerProfile };
 const PROFILE_STORAGE_KEY = "apni-boli:learner-profile";
 const PROFILE_UPDATED_EVENT = "apni-boli:profile-updated";
 
-export function saveLearnerProfile(profile: LearnerProfile): void {
-  window.localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(profile));
+export function saveLearnerProfile(profile: LearnerProfile | null): void {
+  if (profile) window.localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(profile));
+  else window.localStorage.removeItem(PROFILE_STORAGE_KEY);
   window.dispatchEvent(new Event(PROFILE_UPDATED_EVENT));
 }
 

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, useSyncExternalStore, type FormEvent } from "react";
+import { useEffect, useState, useSyncExternalStore, type FormEvent } from "react";
 import {
   getLearnerProfileSnapshot,
   getServerLearnerProfileSnapshot,
@@ -12,6 +12,7 @@ import {
 } from "@/lib/learner";
 import type { LearnerLevel, SupportLanguage } from "@/lib/types";
 import { getLearningLanguage, learningLanguages, type LearningLanguage } from "@/lib/languages";
+import { getProgressSnapshot, parseProgress, hydrateProgress } from "@/lib/progress";
 
 export default function OnboardingPage() {
   const router = useRouter();
@@ -26,27 +27,87 @@ export default function OnboardingPage() {
   const [learningLanguageDraft, setLearningLanguageDraft] = useState<LearningLanguage | null>(null);
   const [levelDraft, setLevelDraft] = useState<LearnerLevel | null>(null);
   const [error, setError] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [accountChecked, setAccountChecked] = useState(false);
   const nickname = nicknameDraft ?? savedProfile?.nickname ?? "";
   const supportLanguage = supportLanguageDraft ?? savedProfile?.supportLanguage ?? "en";
   const learningLanguage = learningLanguageDraft ?? savedProfile?.learningLanguage ?? "gu-IN";
   const level = levelDraft ?? savedProfile?.level ?? "beginner";
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  useEffect(() => {
+    let active = true;
+    fetch("/api/account/bootstrap", { cache: "no-store" })
+      .then(async (response) => ({ response, data: await response.json().catch(() => null) as unknown }))
+      .then(({ response, data }) => {
+        if (!active) return;
+        if (response.status === 401) {
+          router.replace("/auth?next=/journey");
+          return;
+        }
+        if (!response.ok) {
+          setError("Account storage is not connected yet. Open sign in to see the setup details.");
+          setAccountChecked(true);
+          return;
+        }
+        const editing = new URLSearchParams(window.location.search).get("edit") === "1";
+        if (data && typeof data === "object" && "profile" in data && data.profile && !editing) {
+          router.replace("/journey");
+          return;
+        }
+        setAccountChecked(true);
+      })
+      .catch(() => {
+        if (active) {
+          setError("We couldn’t check your account. Please check your connection and try again.");
+          setAccountChecked(true);
+        }
+      });
+    return () => { active = false; };
+  }, [router]);
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError("");
+    setSaving(true);
 
     try {
-      saveLearnerProfile({
+      const nextProfile = {
         nickname: nickname.trim() || undefined,
         learningLanguage,
         supportLanguage,
         level,
+      };
+      const profileResponse = await fetch("/api/account/profile", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(nextProfile),
       });
-      router.push("/journey");
+      const profileResult: unknown = await profileResponse.json().catch(() => null);
+      if (!profileResponse.ok) throw new Error(profileResult && typeof profileResult === "object" && "error" in profileResult && typeof profileResult.error === "string" ? profileResult.error : "Your profile could not be saved. Please try again.");
+      const localProgress = parseProgress(getProgressSnapshot());
+      const progressResponse = await fetch("/api/account/progress", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ progress: localProgress }),
+      });
+      if (!progressResponse.ok) throw new Error("Your learning profile saved, but progress did not. Please try once more.");
+      saveLearnerProfile(nextProfile);
+      hydrateProgress(JSON.stringify(localProgress));
+      const bootstrap = await fetch("/api/account/bootstrap", { cache: "no-store" });
+      const account: unknown = await bootstrap.json().catch(() => null);
+      if (bootstrap.ok && account && typeof account === "object" && "userId" in account && typeof account.userId === "string") {
+        window.localStorage.setItem("apni-boli:account-owner", account.userId);
+      }
+      const requestedNext = new URLSearchParams(window.location.search).get("next");
+      router.push(requestedNext === "/practice" ? "/practice" : "/journey");
     } catch {
-      setError("We couldn’t save your choices in this browser. Please try again.");
+      setError("We couldn’t save your profile yet. Please check your connection and try again.");
+    } finally {
+      setSaving(false);
     }
   }
+
+  if (!accountChecked) return <main className="app-shell app-loading" aria-live="polite">Opening your learner profile…</main>;
 
   return (
     <main className="app-shell">
@@ -60,11 +121,11 @@ export default function OnboardingPage() {
 
       <section className="onboarding-layout" aria-labelledby="onboarding-title">
         <div className="onboarding-intro">
-          <p className="eyebrow">Start with your roots</p>
-          <h1 id="onboarding-title">Choose the language<br />you want to bring closer.</h1>
+          <p className="eyebrow">Create your learning profile</p>
+          <h1 id="onboarding-title">Make this journey<br />your own.</h1>
           <p>
-            Choose the language you want to bring closer. Stories, speaking practice, and a
-            familiar guide will follow your choice.
+            Tell Dadi which language you want to learn and how you like to learn. Your stories,
+            speaking levels, and personal phrase practice will follow your choices.
           </p>
           <div className="onboarding-guide">
             <span className="guide-sparkle" aria-hidden="true">✳</span>
@@ -74,7 +135,7 @@ export default function OnboardingPage() {
 
         <form className="onboarding-form" onSubmit={handleSubmit}>
           <fieldset className="choice-fieldset">
-            <legend className="field-label">Which language would you like to learn?</legend>
+            <legend className="field-label">Which language do you want to learn?</legend>
             <div className="choice-grid language-choice-grid">
               {learningLanguages.map((item) => (
                 <label key={item.code} className={`choice-card language-choice-card ${learningLanguage === item.code ? "choice-card--selected" : ""}`}>
@@ -157,10 +218,10 @@ export default function OnboardingPage() {
 
           {error && <p className="form-error" role="alert">{error}</p>}
 
-          <button className="button app-primary-button" type="submit">
-            Continue to my journey <span aria-hidden="true">→</span>
+          <button className="button app-primary-button" type="submit" disabled={saving}>
+            {saving ? "Saving your profile…" : "Save profile and begin"} <span aria-hidden="true">→</span>
           </button>
-          <p className="privacy-note">No full name or personal details needed. These choices stay in this browser for this demo.</p>
+          <p className="privacy-note">No full name or personal details needed. Your learning choices and progress are saved to your account.</p>
         </form>
       </section>
     </main>

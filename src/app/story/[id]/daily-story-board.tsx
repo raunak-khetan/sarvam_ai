@@ -100,7 +100,7 @@ export default function DailyStoryBoard({ story, supportLanguage, learningLangua
     fetch("/api/story-language", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ storyId: story.id, learningLanguage }),
+      body: JSON.stringify({ storyId: story.id, learningLanguage, supportLanguage }),
     })
       .then(async (response) => {
         const payload: unknown = await response.json().catch(() => null);
@@ -118,7 +118,7 @@ export default function DailyStoryBoard({ story, supportLanguage, learningLangua
     return () => {
       active = false;
     };
-  }, [learningLanguage, story.id, text.prepareError]);
+  }, [learningLanguage, story.id, supportLanguage, text.prepareError]);
 
   async function handleClip(blob: Blob | null) {
     setNotice("");
@@ -214,12 +214,12 @@ export default function DailyStoryBoard({ story, supportLanguage, learningLangua
         <div className="daily-story-narrative">
           <div className="daily-story-title-row">
             <div>
-              <p className="eyebrow">Story board · {story.title[supportLanguage]}</p>
+              <p className="eyebrow">{text.today} · {localizedStory?.title ?? story.title[supportLanguage]}</p>
               <h2 id="daily-story-heading">{localizedStory?.title ?? story.title[supportLanguage]}</h2>
             </div>
             <span className="daily-story-decoration" aria-hidden="true">✳</span>
           </div>
-          <p className="daily-story-summary">{narration.support[supportLanguage]}</p>
+          <p className="daily-story-summary" lang={supportLanguage}>{narration.support[supportLanguage]}</p>
           <AudioButton
             contentId={storyAudioId}
             fileName={audioFileName}
@@ -241,7 +241,7 @@ export default function DailyStoryBoard({ story, supportLanguage, learningLangua
         </div>
         <aside className="daily-story-art">
           <Image src={art} alt={artAlt} width={1024} height={1024} />
-          <div className="daily-story-art-note"><span aria-hidden="true">♡</span><span>{story.title[supportLanguage]}<small>Listen · Imagine · Retell</small></span></div>
+          <div className="daily-story-art-note"><span aria-hidden="true">♡</span><span lang={learningLanguage}>{localizedStory?.title ?? story.title[supportLanguage]}<small>Listen · Imagine · Retell</small></span></div>
           <span className="daily-story-art-spark" aria-hidden="true">✦</span>
         </aside>
       </div>

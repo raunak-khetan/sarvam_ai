@@ -45,24 +45,29 @@ export async function POST(request: Request) {
   }
 
   try {
-    const skipStoryCopy = payload.metadataOnly === true || payload.lessonOnly === true;
+    const skipMetadata = payload.lessonOnly === true;
+    const skipNarrative = payload.metadataOnly === true || payload.lessonOnly === true;
     const supportLanguage = payload.supportLanguage === "hi" ? "hi" : "en";
     const sourceSupportLanguage = supportLanguage === "hi" ? "hi-IN" : "en-IN";
     const [title, description, intro, narrative, phrases, challenges] = await Promise.all([
-      skipStoryCopy ? Promise.resolve("") : translateLongText(story.narration.title.en, "en-IN", language.code),
-      skipStoryCopy ? Promise.resolve("") : translateLongText(story.description[supportLanguage], sourceSupportLanguage, language.code),
-      skipStoryCopy ? Promise.resolve("") : translateLongText(story.intro.support[supportLanguage], sourceSupportLanguage, language.code),
-      skipStoryCopy ? Promise.resolve("") : translateLongText(story.narration.gujarati, "gu-IN", language.code),
+      skipMetadata ? Promise.resolve("") : translateLongText(story.narration.title.en, "en-IN", language.code),
+      skipMetadata ? Promise.resolve("") : translateLongText(story.description[supportLanguage], sourceSupportLanguage, language.code),
+      skipMetadata ? Promise.resolve("") : translateLongText(story.intro.support[supportLanguage], sourceSupportLanguage, language.code),
+      skipNarrative ? Promise.resolve("") : translateLongText(story.narration.gujarati, "gu-IN", language.code),
       payload.metadataOnly === true ? Promise.resolve([]) : Promise.all(story.phrases.map(async (phrase) => ({
         ...phrase,
         gujarati: await translateLongText(phrase.gujarati, "gu-IN", language.code),
         usage: await translateLongText(phrase.usage, "gu-IN", language.code),
       }))),
-      payload.metadataOnly === true ? Promise.resolve([]) : Promise.all(story.challenges.map(async (challenge) => ({
-        ...challenge,
-        promptGujarati: await translateLongText(challenge.promptGujarati, "gu-IN", language.code),
-        acceptedAnswers: await Promise.all(challenge.acceptedAnswers.map((answer) => translateLongText(answer, "gu-IN", language.code))),
-      }))),
+      payload.metadataOnly === true ? Promise.resolve([]) : Promise.all(story.challenges.map(async (challenge) => {
+        const nativeAnswers = challenge.acceptedAnswers.filter((answer) => /\p{Script=Gujarati}/u.test(answer));
+        return {
+          ...challenge,
+          promptGujarati: await translateLongText(challenge.promptGujarati, "gu-IN", language.code),
+          acceptedAnswers: await Promise.all((nativeAnswers.length ? nativeAnswers : challenge.acceptedAnswers)
+            .map((answer) => translateLongText(answer, "gu-IN", language.code))),
+        };
+      })),
     ]);
     return Response.json({ title, description, intro, narrative, phrases, challenges, reviewed: false, translated: true });
   } catch (error) {

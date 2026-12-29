@@ -52,8 +52,10 @@ export default function AudioButton({
 
   async function sourceUrl(): Promise<string> {
     const cachedUrl = `/audio/${fileName}.mp3`;
-    const cached = await fetch(cachedUrl, { method: "HEAD" });
-    if (cached.ok) return cachedUrl;
+    if (learningLanguage === "gu-IN") {
+      const cached = await fetch(cachedUrl, { method: "HEAD" });
+      if (cached.ok) return cachedUrl;
+    }
 
     const response = await fetch("/api/tts", {
       method: "POST",

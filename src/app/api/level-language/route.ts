@@ -30,9 +30,10 @@ export async function POST(request: Request) {
   }
 
   try {
+    const sourceAnswers = item.acceptedAnswers.filter((answer) => /\p{Script=Gujarati}/u.test(answer));
     const [phrase, acceptedAnswers] = await Promise.all([
       translateLongText(item.gujarati, "gu-IN", language.code),
-      Promise.all(item.acceptedAnswers.map((answer) => translateLongText(answer, "gu-IN", language.code))),
+      Promise.all((sourceAnswers.length ? sourceAnswers : item.acceptedAnswers).map((answer) => translateLongText(answer, "gu-IN", language.code))),
     ]);
     return Response.json({ phrase, acceptedAnswers, translated: true });
   } catch (error) {

@@ -28,10 +28,12 @@ type StoryIntroProps = {
 const introCopy = {
   en: {
     back: "Back to your journey",
+    startStory: "Read today’s story",
     storyLabel: (order: number) => `Story ${String(order).padStart(2, "0")}`,
   },
   hi: {
     back: "अपनी यात्रा पर वापस",
+    startStory: "आज की कहानी पढ़ो",
     storyLabel: (order: number) => `कहानी ${String(order).padStart(2, "0")}`,
   },
 } as const;
@@ -146,7 +148,12 @@ export default function StoryIntro({ story }: StoryIntroProps) {
             <span className="guide-sparkle" aria-hidden="true">✳</span>
             <p lang={targetStory ? profile.learningLanguage : language}>{targetStory?.intro ?? tutorSupport ?? story.intro.support[language]}</p>
           </div>
-          <Link className="story-intro-back" href="/journey">{text.back}</Link>
+          <div className="story-intro-actions">
+            <a className="button app-primary-button story-intro-return" href="#daily-story-heading">
+              {text.startStory} <span aria-hidden="true">→</span>
+            </a>
+            <Link className="story-intro-back" href="/journey">{text.back}</Link>
+          </div>
         </div>
       </section>
       <DailyStoryBoard

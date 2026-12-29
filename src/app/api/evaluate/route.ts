@@ -125,10 +125,11 @@ export async function POST(request: Request) {
 
   if (learningLanguage.code !== "gu-IN") {
     try {
+      const sourceAnswers = challenge.acceptedAnswers.filter((answer) => /\p{Script=Gujarati}/u.test(answer));
       const [prompt, expectedMeaning, acceptedAnswers, localizedPhrases] = await Promise.all([
         translateLongText(challenge.promptGujarati, "gu-IN", learningLanguage.code),
         translateLongText(challenge.expectedMeaning, "en-IN", learningLanguage.code),
-        Promise.all(challenge.acceptedAnswers.map((answer) => translateLongText(answer, "gu-IN", learningLanguage.code))),
+        Promise.all((sourceAnswers.length ? sourceAnswers : challenge.acceptedAnswers).map((answer) => translateLongText(answer, "gu-IN", learningLanguage.code))),
         Promise.all(story.phrases.map((phrase) => translateLongText(phrase.gujarati, "gu-IN", learningLanguage.code))),
       ]);
       challenge = { ...challenge, promptGujarati: prompt, expectedMeaning, acceptedAnswers };

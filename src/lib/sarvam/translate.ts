@@ -14,6 +14,7 @@ export async function translateText(
   input: string,
   sourceLanguage: LearningLanguage,
   targetLanguage: LearningLanguage,
+  model: "mayura:v1" | "sarvam-translate:v1" = "mayura:v1",
 ): Promise<string> {
   if (sourceLanguage === targetLanguage) return input;
   if (input.length > 1000) throw new Error("Translation chunks must be at most 1,000 characters.");
@@ -23,9 +24,8 @@ export async function translateText(
       input,
       source_language_code: sourceLanguage,
       target_language_code: targetLanguage,
-      model: "mayura:v1",
-      mode: "modern-colloquial",
-      speaker_gender: "Female",
+      model,
+      ...(model === "mayura:v1" ? { mode: "modern-colloquial", speaker_gender: "Female" } : {}),
     }),
   });
   const payload: unknown = await response.json();
@@ -67,8 +67,7 @@ export async function translateLongText(
   const chunks = splitForTranslation(text);
   const translated = await Promise.all(chunks.map(async (chunk) => {
     if (sourceLanguage !== "en-IN" && targetLanguage !== "en-IN") {
-      const english = await translateText(chunk, sourceLanguage, "en-IN");
-      return translateText(english, "en-IN", targetLanguage);
+      return translateText(chunk, sourceLanguage, targetLanguage, "sarvam-translate:v1");
     }
     return translateText(chunk, sourceLanguage, targetLanguage);
   }));

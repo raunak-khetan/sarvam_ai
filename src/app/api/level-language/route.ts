@@ -38,6 +38,11 @@ export async function POST(request: Request) {
     return Response.json({ phrase, acceptedAnswers, translated: true });
   } catch (error) {
     const status = error instanceof SarvamApiError ? error.status : 502;
-    return Response.json({ error: "We could not prepare this level in your selected language yet." }, { status });
+    const message = error instanceof SarvamApiError
+      ? error.message
+      : language.code === "pa-IN"
+        ? "Punjabi lesson text could not be prepared in Gurmukhi script. Please try again."
+        : "We could not prepare this level in your selected language yet. Please try again.";
+    return Response.json({ error: message }, { status });
   }
 }

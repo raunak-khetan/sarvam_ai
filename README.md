@@ -65,7 +65,8 @@ The app uses:
 - **Sarvam 105B Conversations** for short tutor guidance and hints.
 - **Saaras v4** to transcribe learner speech. Recordings are sent for transcription and are not stored by the app.
 - **Bulbul v3** to speak lesson phrases and story content in the selected learning language.
-- **Mayura v1** to translate lesson content when a learner selects a language without authored content.
+- **Mayura v1** for colloquial English ↔ Indian-language translation, including learner-written phrases.
+- **Sarvam Translate v1** for direct translation between Indian languages when preparing lesson content.
 
 Translation is used as a draft, not as fluent-speaker approval. The app routes provider requests through Next.js server handlers; the Sarvam key is not sent to the browser.
 

@@ -63,6 +63,8 @@ const copy = {
     demoBody: "No mic handy? Test clearing this level with a sample answer.",
     demoButton: "Use a sample answer",
     review: "A Gujarati speaker is still reviewing these draft levels.",
+    languageUnavailable: (languageName: string) => `We couldn't prepare this level in ${languageName} yet.`,
+    retryLanguage: "Try again",
   },
   hi: {
     backMap: "सभी 50 लेवल",
@@ -90,6 +92,8 @@ const copy = {
     demoBody: "माइक नहीं है? नमूना जवाब से यह लेवल आज़माओ।",
     demoButton: "नमूना जवाब आज़माओ",
     review: "ये ड्राफ्ट लेवल अभी एक गुजराती जानने वाले व्यक्ति जाँच रहे हैं।",
+    languageUnavailable: (languageName: string) => `यह लेवल अभी ${languageName} में तैयार नहीं हो पाया।`,
+    retryLanguage: "फिर कोशिश करो",
   },
 } as const;
 
@@ -119,6 +123,7 @@ export default function LevelPlayer({ levelItem, totalLevels }: LevelPlayerProps
   const [localizedAnswers, setLocalizedAnswers] = useState<string[]>(levelItem.acceptedAnswers);
   const [localizedLanguage, setLocalizedLanguage] = useState<string | null>(null);
   const [languageError, setLanguageError] = useState("");
+  const [languageRetry, setLanguageRetry] = useState(0);
 
   const language: SupportLanguage = profile?.supportLanguage ?? "en";
   const text = copy[language];
@@ -142,7 +147,10 @@ export default function LevelPlayer({ levelItem, totalLevels }: LevelPlayerProps
       .then(async (response) => {
         const data: unknown = await response.json().catch(() => null);
         if (!response.ok || !data || typeof data !== "object" || !("phrase" in data) || typeof data.phrase !== "string" || !("acceptedAnswers" in data) || !Array.isArray(data.acceptedAnswers)) {
-          throw new Error(text.speechError);
+          const message = data && typeof data === "object" && "error" in data && typeof data.error === "string"
+            ? data.error
+            : text.speechError;
+          throw new Error(message);
         }
         return data as { phrase: string; acceptedAnswers: string[] };
       })
@@ -152,13 +160,13 @@ export default function LevelPlayer({ levelItem, totalLevels }: LevelPlayerProps
         setLocalizedAnswers(data.acceptedAnswers);
         setLocalizedLanguage(learningLanguage);
       })
-      .catch(() => {
-        if (active) setLanguageError("We could not prepare this level in your selected language yet.");
+      .catch((caught: unknown) => {
+        if (active) setLanguageError(caught instanceof Error ? caught.message : "We could not prepare this level in your selected language yet. Please try again.");
       })
     return () => {
       active = false;
     };
-  }, [hasProfile, learningLanguage, levelItem.level, text.speechError]);
+  }, [hasProfile, languageRetry, learningLanguage, levelItem.level, text.speechError]);
 
   useEffect(() => {
     if (!profile) {
@@ -267,7 +275,30 @@ export default function LevelPlayer({ levelItem, totalLevels }: LevelPlayerProps
 
   const recorder = useRecorder(handleClip);
 
-  if (!profile || !unlocked || languageLoading || languageError) {
+  if (languageError && profile && unlocked) {
+    return (
+      <main className="learn-shell">
+        <header className="app-header">
+          <Link className="wordmark app-wordmark" href="/" aria-label="Apni Boli home">
+            <span className="wordmark-mark" aria-hidden="true">✳</span><span>apni boli</span>
+          </Link>
+          <Link className="settings-link" href="/levels">{text.backMap}</Link>
+        </header>
+        <div className="learn-main">
+          <section className="learn-card level-language-error" role="alert">
+            <p className="eyebrow">{text.levelOf(levelItem.level, totalLevels)}</p>
+            <h1>{text.languageUnavailable(languageInfo?.name ?? "language")}</h1>
+            <p>{languageError}</p>
+            <button className="button app-primary-button" type="button" onClick={() => { setLanguageError(""); setLanguageRetry((retry) => retry + 1); }}>
+              {text.retryLanguage} <span aria-hidden="true">↻</span>
+            </button>
+          </section>
+        </div>
+      </main>
+    );
+  }
+
+  if (!profile || !unlocked || languageLoading) {
     return (
       <PageLoading message={languageError || `Opening Level ${levelItem.level}…`} />
     );

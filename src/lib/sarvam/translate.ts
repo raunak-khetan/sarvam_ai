@@ -65,7 +65,13 @@ export async function translateLongText(
   const cached = translationCache.get(cacheKey);
   if (cached) return cached;
   const chunks = splitForTranslation(text);
-  const translated = await Promise.all(chunks.map((chunk) => translateText(chunk, sourceLanguage, targetLanguage)));
+  const translated = await Promise.all(chunks.map(async (chunk) => {
+    if (sourceLanguage !== "en-IN" && targetLanguage !== "en-IN") {
+      const english = await translateText(chunk, sourceLanguage, "en-IN");
+      return translateText(english, "en-IN", targetLanguage);
+    }
+    return translateText(chunk, sourceLanguage, targetLanguage);
+  }));
   const result = translated.join("\n\n");
   if (targetLanguage === "pa-IN" && !/\p{Script=Gurmukhi}/u.test(result)) {
     throw new Error("Punjabi translation did not use Gurmukhi script.");

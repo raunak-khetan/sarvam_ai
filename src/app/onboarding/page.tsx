@@ -13,6 +13,7 @@ import {
 import type { LearnerLevel, SupportLanguage } from "@/lib/types";
 import { getLearningLanguage, learningLanguages, type LearningLanguage } from "@/lib/languages";
 import { getProgressSnapshot, parseProgress, hydrateProgress } from "@/lib/progress";
+import PageLoading from "@/components/PageLoading";
 
 export default function OnboardingPage() {
   const router = useRouter();
@@ -109,7 +110,7 @@ export default function OnboardingPage() {
     }
   }
 
-  if (!accountChecked) return <main className="app-shell app-loading" aria-live="polite">Opening your learner profile…</main>;
+  if (!accountChecked) return <PageLoading message="Opening your learner profile…" />;
 
   return (
     <main className="app-shell">

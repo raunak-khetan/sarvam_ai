@@ -9,9 +9,9 @@ import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
 type AuthMode = "signin" | "signup";
 
 function nextPath(): string {
-  if (typeof window === "undefined") return "/journey";
+  if (typeof window === "undefined") return "/";
   const requested = new URLSearchParams(window.location.search).get("next");
-  return requested && /^\/(?:practice|journey|levels(?:\/\d+)?|story\/[a-z0-9-]+)$/.test(requested) ? requested : "/journey";
+  return requested && /^\/(?:practice|journey|levels(?:\/\d+)?|story\/[a-z0-9-]+)$/.test(requested) ? requested : "/";
 }
 
 export default function AuthForm({ initialMode }: { initialMode: AuthMode }) {
@@ -35,7 +35,7 @@ export default function AuthForm({ initialMode }: { initialMode: AuthMode }) {
       .then((data) => {
         if (!active || !data) return;
         const hasProfile = Boolean(data.profile);
-        router.replace(hasProfile ? "/" : "/onboarding");
+        router.replace(hasProfile ? nextPath() : "/onboarding");
       })
       .catch(() => undefined);
     return () => { active = false; };
@@ -65,7 +65,7 @@ export default function AuthForm({ initialMode }: { initialMode: AuthMode }) {
       window.dispatchEvent(new Event("apni-boli:auth-changed"));
       const response = await fetch("/api/account/bootstrap", { cache: "no-store" });
       const data: unknown = await response.json().catch(() => null);
-      if (response.ok && data && typeof data === "object" && "profile" in data && data.profile) router.push("/");
+      if (response.ok && data && typeof data === "object" && "profile" in data && data.profile) router.push(nextPath());
       else router.push("/onboarding");
     } catch (caught) {
       const detail = caught instanceof Error ? caught.message : "Please try again.";

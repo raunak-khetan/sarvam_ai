@@ -7,6 +7,7 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import AudioButton from "@/components/AudioButton";
 import FeedbackPanel from "@/components/FeedbackPanel";
 import MicButton from "@/components/MicButton";
+import PageLoading from "@/components/PageLoading";
 import {
   getLearnerProfileSnapshot,
   getServerLearnerProfileSnapshot,
@@ -25,6 +26,7 @@ import {
 import { useRecorder } from "@/lib/useRecorder";
 import type { EvalResult, LevelItem, SupportLanguage } from "@/lib/types";
 import { getLearningLanguage } from "@/lib/languages";
+import { localizedAudioFileName } from "@/lib/content";
 
 type LevelPlayerProps = {
   levelItem: LevelItem;
@@ -126,7 +128,7 @@ export default function LevelPlayer({ levelItem, totalLevels }: LevelPlayerProps
   const phrase = learningLanguage === "gu-IN" ? levelItem.gujarati : localizedPhrase;
   const answers = learningLanguage === "gu-IN" ? levelItem.acceptedAnswers : localizedAnswers;
   const languageLoading = learningLanguage !== "gu-IN" && localizedLanguage !== learningLanguage && !languageError;
-  const audioFileName = learningLanguage === "gu-IN" ? levelItem.id : `${levelItem.id}-${learningLanguage}`;
+  const audioFileName = localizedAudioFileName(levelItem.id, learningLanguage);
 
   useEffect(() => {
     if (!hasProfile) return;
@@ -267,9 +269,7 @@ export default function LevelPlayer({ levelItem, totalLevels }: LevelPlayerProps
 
   if (!profile || !unlocked || languageLoading || languageError) {
     return (
-      <main className="app-shell app-loading" aria-live="polite">
-        {languageError || `Opening Level ${levelItem.level}…`}
-      </main>
+      <PageLoading message={languageError || `Opening Level ${levelItem.level}…`} />
     );
   }
 
@@ -354,7 +354,7 @@ export default function LevelPlayer({ levelItem, totalLevels }: LevelPlayerProps
           <div className="learn-audio-row">
             <AudioButton
               contentId={levelItem.id}
-              fileName={levelItem.id}
+              fileName={audioFileName}
               label={text.hearSentence}
               busyLabel={text.gettingVoice}
               playingLabel={text.playing}

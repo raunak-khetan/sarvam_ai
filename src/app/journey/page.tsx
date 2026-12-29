@@ -25,6 +25,7 @@ import {
   subscribeToProgress,
 } from "@/lib/progress";
 import { getLearningLanguage } from "@/lib/languages";
+import PageLoading from "@/components/PageLoading";
 
 const storyCards = [
   {
@@ -97,7 +98,7 @@ export default function JourneyPage() {
   }, [learningLanguageCode, supportLanguageCode]);
 
   if (!profile) {
-    return <main className="app-shell app-loading" aria-live="polite">Getting your journey ready…</main>;
+    return <PageLoading message="Getting your journey ready…" />;
   }
 
   const greetingName = profile.nickname || "friend";

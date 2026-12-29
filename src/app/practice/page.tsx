@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import MicButton from "@/components/MicButton";
+import PageLoading from "@/components/PageLoading";
 import { getLearningLanguage, type LearningLanguage } from "@/lib/languages";
 import { getLearnerProfileSnapshot, getServerLearnerProfileSnapshot, parseLearnerProfile, subscribeToLearnerProfile } from "@/lib/learner";
 import { useRecorder } from "@/lib/useRecorder";
@@ -129,7 +130,7 @@ export default function PhrasePracticePage() {
     }
   }
 
-  if (!profile) return <main className="app-shell app-loading" aria-live="polite">Opening your profile setup…</main>;
+  if (!profile) return <PageLoading message="Opening your profile setup…" />;
 
   return (
     <main className="app-shell phrase-practice-shell">

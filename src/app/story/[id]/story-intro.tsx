@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore } from "react";
+import PageLoading from "@/components/PageLoading";
 import DailyStoryBoard from "./daily-story-board";
 import {
   getLearnerProfileSnapshot,
@@ -104,13 +105,13 @@ export default function StoryIntro({ story }: StoryIntroProps) {
   }, [learningLanguageCode, supportLanguageCode, story.id]);
 
   if (!profile) {
-    return <main className="app-shell app-loading" aria-live="polite">Getting your story ready…</main>;
+    return <PageLoading message="Getting your story ready…" />;
   }
 
   const targetStory = localizedStory?.language === profile.learningLanguage ? localizedStory : null;
   if (profile.learningLanguage !== "gu-IN" && !targetStory) {
     const error = localizedError?.language === profile.learningLanguage ? localizedError.message : null;
-    return <main className="app-shell app-loading" aria-live="polite">{error || `Preparing this story in ${getLearningLanguage(profile.learningLanguage)?.name}…`}</main>;
+    return <PageLoading message={error || `Preparing this story in ${getLearningLanguage(profile.learningLanguage)?.name}…`} />;
   }
 
   const language = profile.supportLanguage;

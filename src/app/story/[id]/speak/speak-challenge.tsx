@@ -7,7 +7,9 @@ import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import AudioButton from "@/components/AudioButton";
 import FeedbackPanel from "@/components/FeedbackPanel";
 import MicButton from "@/components/MicButton";
-import { speakableFileName } from "@/lib/content";
+import PageLoading from "@/components/PageLoading";
+import { localizedAudioFileName } from "@/lib/content";
+import { useLocalizedStory } from "@/lib/useLocalizedStory";
 import {
   getLearnerProfileSnapshot,
   getServerLearnerProfileSnapshot,
@@ -116,9 +118,11 @@ export default function SpeakChallenge({ story }: SpeakChallengeProps) {
   const [evaluation, setEvaluation] = useState<EvalResult | null>(null);
   const [notice, setNotice] = useState("");
 
-  const challenges = story.challenges;
-  const challenge = challenges[index];
   const language: SupportLanguage = profile?.supportLanguage ?? "en";
+  const learningLanguage = profile?.learningLanguage ?? "gu-IN";
+  const localized = useLocalizedStory(story, learningLanguage, language);
+  const challenges = localized.story?.challenges ?? story.challenges;
+  const challenge = challenges[index];
   const text = copy[language];
   const isBeginner = profile?.level === "beginner";
   const textVisible = textChoice === null ? isBeginner : textChoice;
@@ -147,6 +151,7 @@ export default function SpeakChallenge({ story }: SpeakChallengeProps) {
           challengeId: challenge.id,
           transcript,
           supportLanguage: language,
+          learningLanguage,
           attempt: currentAttempt,
         }),
       });
@@ -180,7 +185,7 @@ export default function SpeakChallenge({ story }: SpeakChallengeProps) {
         setEvalState(resultData.result === "needs_help" ? "needs_help" : "retry");
       }
     },
-    [challenge, language, progress, story, text.speechError],
+    [challenge, language, learningLanguage, progress, story, text.speechError],
   );
 
   const handleClip = useCallback(
@@ -204,6 +209,7 @@ export default function SpeakChallenge({ story }: SpeakChallengeProps) {
         const mimeType = blob.type || "audio/webm";
         const extension = mimeType.includes("mp4") ? "mp4" : "webm";
         form.append("audio", new File([blob], `speech.${extension}`, { type: mimeType }));
+        form.append("learningLanguage", learningLanguage);
 
         const sttRes = await fetch("/api/stt", { method: "POST", body: form });
         const sttJson: unknown = await sttRes.json().catch(() => null);
@@ -238,16 +244,14 @@ export default function SpeakChallenge({ story }: SpeakChallengeProps) {
         setNotice(text.speechError);
       }
     },
-    [challenge, submitTranscript, text.quiet, text.speechError],
+    [challenge, learningLanguage, submitTranscript, text.quiet, text.speechError],
   );
 
   const recorder = useRecorder(handleClip);
 
-  if (!profile || !challenge) {
+  if (!profile || !challenge || !localized.story) {
     return (
-      <main className="app-shell app-loading" aria-live="polite">
-        Getting your challenge ready…
-      </main>
+      <PageLoading message={localized.error || "Getting your challenge ready…"} />
     );
   }
 
@@ -291,7 +295,7 @@ export default function SpeakChallenge({ story }: SpeakChallengeProps) {
   const promptContentId = `${story.id}:${challenge.id}`;
   const targetPhraseId = challenge.targetPhraseIds[0];
   const replayContentId = targetPhraseId ? `${story.id}:${targetPhraseId}` : undefined;
-  const replayFileName = replayContentId ? speakableFileName(replayContentId) : undefined;
+  const replayFileName = replayContentId ? localizedAudioFileName(replayContentId, learningLanguage) : undefined;
 
   const micLabel =
     micPhase === "recording"
@@ -368,7 +372,7 @@ export default function SpeakChallenge({ story }: SpeakChallengeProps) {
 
           {textVisible ? (
             <div className="speak-prompt-box">
-              <p className="gujarati-sentence" lang="gu">
+              <p className="gujarati-sentence" lang={learningLanguage}>
                 {challenge.promptGujarati}
               </p>
             </div>
@@ -379,11 +383,12 @@ export default function SpeakChallenge({ story }: SpeakChallengeProps) {
           <div className="learn-audio-row">
             <AudioButton
               contentId={promptContentId}
-              fileName={speakableFileName(promptContentId)}
+              fileName={localizedAudioFileName(promptContentId, learningLanguage)}
               label={text.hearPrompt}
               busyLabel={text.gettingVoice}
               playingLabel={text.playing}
               errorLabel={text.voiceError}
+              learningLanguage={learningLanguage}
             />
           </div>
 

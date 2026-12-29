@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
+import PageLoading from "@/components/PageLoading";
 import { parseLearnerProfile, saveLearnerProfile } from "@/lib/learner";
 import { hydrateProgress } from "@/lib/progress";
 
@@ -68,6 +69,6 @@ export default function AuthBootstrap({ children }: { children: ReactNode }) {
     return () => { active = false; };
   }, [pathname, protectedPage, ready, router]);
 
-  if (protectedPage && !ready) return <main className="app-shell app-loading" aria-live="polite">Loading your saved learning journey…</main>;
+  if (protectedPage && !ready) return <PageLoading message="Loading your saved learning journey…" />;
   return children;
 }

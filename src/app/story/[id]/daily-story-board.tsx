@@ -4,7 +4,7 @@ import Image from "next/image";
 import { useEffect, useState } from "react";
 import AudioButton from "@/components/AudioButton";
 import MicButton from "@/components/MicButton";
-import { speakableFileName } from "@/lib/content";
+import { localizedAudioFileName } from "@/lib/content";
 import { useRecorder } from "@/lib/useRecorder";
 import { getLearningLanguage, type LearningLanguage } from "@/lib/languages";
 import type { Story, SupportLanguage } from "@/lib/types";
@@ -20,6 +20,7 @@ type LocalizedStory = { title: string; narrative: string; reviewed: boolean; tra
 const copy = {
   en: {
     today: "Today’s story board",
+    minutesRead: (minutes: number) => `${minutes} min read`,
     listen: "Listen to the whole story",
     loading: "Getting the story voice",
     playing: "Playing the story",
@@ -29,6 +30,8 @@ const copy = {
     translatedDraft: "AI-translated story · awaiting native-speaker review",
     recapTitle: (language: string) => `Tell the story back in ${language}`,
     recapBody: "Use your own words. Tell Dadi what happened and what you remember. You can replay the story whenever you need.",
+    yourTurn: "Your turn · Tell it your way",
+    listenImagineRetell: "Listen · Imagine · Retell",
     tap: "Tap to tell your story",
     stop: "Tap to finish your retelling",
     sending: "Sending your recording",
@@ -49,6 +52,7 @@ const copy = {
   },
   hi: {
     today: "आज की कहानी",
+    minutesRead: (minutes: number) => `${minutes} मिनट की कहानी`,
     listen: "पूरी कहानी सुनो",
     loading: "कहानी की आवाज़ तैयार हो रही है",
     playing: "कहानी चल रही है",
@@ -58,6 +62,8 @@ const copy = {
     translatedDraft: "AI अनुवाद · भाषा जानने वाले व्यक्ति की जाँच बाकी",
     recapTitle: (language: string) => `कहानी अपनी ${language} में सुनाओ`,
     recapBody: "अपने शब्दों में बताओ कि कहानी में क्या हुआ और तुम्हें क्या याद रहा। चाहो तो कहानी फिर से सुनो।",
+    yourTurn: "अब तुम्हारी बारी · अपने ढंग से सुनाओ",
+    listenImagineRetell: "सुनो · सोचो · फिर सुनाओ",
     tap: "कहानी सुनाने के लिए दबाओ",
     stop: "कहानी पूरी हो जाए तो दबाओ",
     sending: "तुम्हारी रिकॉर्डिंग भेज रहे हैं",
@@ -198,9 +204,7 @@ export default function DailyStoryBoard({ story, supportLanguage, learningLangua
 
   if (!narration?.gujarati.trim() || !language) return null;
   const storyAudioId = `${story.id}:story`;
-  const audioFileName = learningLanguage === "gu-IN"
-    ? speakableFileName(storyAudioId)
-    : speakableFileName(`${storyAudioId}:${learningLanguage}`);
+  const audioFileName = localizedAudioFileName(storyAudioId, learningLanguage);
   const art = story.id === "family-dinner" ? "/dish.png" : story.id === "visiting-dadi" ? "/gate.png" : "/kite.png";
   const artAlt = story.id === "family-dinner" ? "A family meal ready to share" : story.id === "visiting-dadi" ? "A welcoming home gate" : "A bright kite flying above rooftops";
 
@@ -208,7 +212,7 @@ export default function DailyStoryBoard({ story, supportLanguage, learningLangua
     <section className="daily-story-board" aria-labelledby="daily-story-heading">
       <div className="daily-story-topline">
         <span className="daily-story-day"><span aria-hidden="true">☀</span> {text.today}</span>
-        <span className="daily-story-length">{localizedStory ? Math.max(2, Math.ceil(localizedStory.narrative.length / 230)) : "…"} min read</span>
+        <span className="daily-story-length">{text.minutesRead(localizedStory ? Math.max(2, Math.ceil(localizedStory.narrative.length / 230)) : 2)}</span>
       </div>
       <div className="daily-story-layout">
         <div className="daily-story-narrative">
@@ -241,14 +245,14 @@ export default function DailyStoryBoard({ story, supportLanguage, learningLangua
         </div>
         <aside className="daily-story-art">
           <Image src={art} alt={artAlt} width={1024} height={1024} />
-          <div className="daily-story-art-note"><span aria-hidden="true">♡</span><span lang={learningLanguage}>{localizedStory?.title ?? story.title[supportLanguage]}<small>Listen · Imagine · Retell</small></span></div>
+          <div className="daily-story-art-note"><span aria-hidden="true">♡</span><span lang={learningLanguage}>{localizedStory?.title ?? story.title[supportLanguage]}<small lang={supportLanguage}>{text.listenImagineRetell}</small></span></div>
           <span className="daily-story-art-spark" aria-hidden="true">✦</span>
         </aside>
       </div>
 
       <div className="story-retell-card">
         <div className="story-retell-copy">
-          <span className="story-retell-step">Your turn · Tell it your way</span>
+          <span className="story-retell-step" lang={supportLanguage}>{text.yourTurn}</span>
           <h3>{text.recapTitle(language.nativeName)}</h3>
           <p>{text.recapBody}</p>
         </div>

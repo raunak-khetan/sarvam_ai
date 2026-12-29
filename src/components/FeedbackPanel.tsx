@@ -85,7 +85,7 @@ export default function FeedbackPanel({
     >
       <p className="feedback-badge">
         <span aria-hidden="true">{isPass ? "🎉 " : isHelp ? "💡 " : "💬 "}</span>
-        {evaluation.feedbackGujarati && <span className="gujarati-inline" lang={learningLanguage}>
+        {learningLanguage === "gu-IN" && evaluation.feedbackGujarati && <span className="gujarati-inline" lang={learningLanguage}>
           {evaluation.feedbackGujarati}
         </span>}
       </p>

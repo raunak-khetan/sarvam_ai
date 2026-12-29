@@ -247,7 +247,7 @@ export default async function Home() {
               <span>🍽️ Family Dinner</span>
               <span>🏡 Visiting Dadi</span>
             </div>
-            <a className="button learn-secondary" href="/auth?mode=signup">
+            <a className="button learn-secondary" href="/auth?mode=signup&next=/journey">
               Choose your story <span aria-hidden="true">→</span>
             </a>
           </article>

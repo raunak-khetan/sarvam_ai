@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useSyncExternalStore } from "react";
+import PageLoading from "@/components/PageLoading";
 import {
   getLearnerProfileSnapshot,
   getServerLearnerProfileSnapshot,
@@ -65,11 +66,7 @@ export default function LevelsMap({ levels }: LevelsMapProps) {
   }, [profile, router]);
 
   if (!profile) {
-    return (
-      <main className="app-shell app-loading" aria-live="polite">
-        Loading your 50-level path…
-      </main>
-    );
+    return <PageLoading message="Loading your 50-level path…" />;
   }
 
   const language = profile.supportLanguage;

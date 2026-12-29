@@ -3,6 +3,7 @@ import levelsContent from "@/content/levels.json";
 import uttarayanContent from "@/content/uttarayan.json";
 import visitingDadiContent from "@/content/visiting-dadi.json";
 import type { LevelItem, Phrase, Story } from "@/lib/types";
+import type { LearningLanguage } from "@/lib/languages";
 
 export const uttarayanStory: Story = uttarayanContent;
 export const familyDinnerStory: Story = familyDinnerContent;
@@ -35,6 +36,11 @@ export function isKnownStoryId(id: string): boolean {
 
 export function speakableFileName(contentId: string): string {
   return contentId.replace(/:/g, "-");
+}
+
+export function localizedAudioFileName(contentId: string, learningLanguage: LearningLanguage): string {
+  const fileName = speakableFileName(contentId);
+  return learningLanguage === "gu-IN" ? fileName : `${fileName}-${learningLanguage}`;
 }
 
 export type SpeakableLine = {

@@ -7,7 +7,10 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import AudioButton from "@/components/AudioButton";
 import FeedbackPanel from "@/components/FeedbackPanel";
 import MicButton from "@/components/MicButton";
-import { phraseLessonItems } from "@/lib/content";
+import PageLoading from "@/components/PageLoading";
+import { localizedAudioFileName, phraseLessonItems } from "@/lib/content";
+import { useLocalizedStory } from "@/lib/useLocalizedStory";
+import { getLearningLanguage } from "@/lib/languages";
 import {
   getLearnerProfileSnapshot,
   getServerLearnerProfileSnapshot,
@@ -57,7 +60,7 @@ const copy = {
     done: "Back to my journey",
     goSpeak: "Speak to unlock",
     doneNote: "You practiced every sentence. Next, Dadi has a speaking challenge for you!",
-    review: "A Gujarati speaker is still checking these sentences.",
+    review: (languageName: string) => `A ${languageName} speaker is still checking these lesson drafts.`,
     listening: (seconds: number) => `Listening. ${seconds} seconds left. Tap to stop.`,
   },
   hi: {
@@ -92,7 +95,7 @@ const copy = {
     done: "मेरी यात्रा पर वापस",
     goSpeak: "बोलकर अनलॉक करें",
     doneNote: "तुमने हर वाक्य का अभ्यास किया। अब दादी के साथ बोलने की चुनौती है!",
-    review: "ये वाक्य अभी एक गुजराती जानने वाले व्यक्ति जाँच रहे हैं।",
+    review: (languageName: string) => `इन पाठों की जाँच अभी ${languageName} जानने वाले व्यक्ति कर रहे हैं।`,
     listening: (seconds: number) => `सुन रहे हैं। ${seconds} सेकंड बाकी। रोकने के लिए दबाओ।`,
   },
 } as const;
@@ -105,7 +108,10 @@ export default function PhrasePlayer({ story }: PhrasePlayerProps) {
     getServerLearnerProfileSnapshot,
   );
   const profile = parseLearnerProfile(savedProfileData);
-  const phrases = phraseLessonItems(story);
+  const language: SupportLanguage = profile?.supportLanguage ?? "en";
+  const learningLanguage = profile?.learningLanguage ?? "gu-IN";
+  const localized = useLocalizedStory(story, learningLanguage, language);
+  const phrases = phraseLessonItems(localized.story ?? story);
   const [index, setIndex] = useState(0);
   const [textChoice, setTextChoice] = useState<boolean | null>(null);
   const [phase, setPhase] = useState<SpeechPhase>("idle");
@@ -116,7 +122,6 @@ export default function PhrasePlayer({ story }: PhrasePlayerProps) {
   const [liveMessage, setLiveMessage] = useState("");
   const headingRef = useRef<HTMLHeadingElement>(null);
   const firstRender = useRef(true);
-  const language: SupportLanguage = profile?.supportLanguage ?? "en";
   const text = copy[language];
   const phrase = phrases[index];
   const isBeginner = profile?.level === "beginner";
@@ -162,6 +167,7 @@ export default function PhrasePlayer({ story }: PhrasePlayerProps) {
       const mimeType = blob.type || "audio/webm";
       const extension = mimeType.includes("mp4") ? "mp4" : "webm";
       form.append("audio", new File([blob], `speech.${extension}`, { type: mimeType }));
+      form.append("learningLanguage", learningLanguage);
       const response = await fetch("/api/stt", { method: "POST", body: form });
       const payload: unknown = await response.json().catch(() => null);
       window.clearTimeout(showWriting);
@@ -204,6 +210,7 @@ export default function PhrasePlayer({ story }: PhrasePlayerProps) {
           phraseId: phrase.id,
           transcript: transcriptText,
           supportLanguage: language,
+          learningLanguage,
           attempt,
         }),
       });
@@ -239,11 +246,9 @@ export default function PhrasePlayer({ story }: PhrasePlayerProps) {
 
   const recorder = useRecorder(handleClip);
 
-  if (!profile || !phrase) {
+  if (!profile || !phrase || !localized.story) {
     return (
-      <main className="app-shell app-loading" aria-live="polite">
-        Getting your words ready…
-      </main>
+      <PageLoading message={localized.error || "Getting your words ready…"} />
     );
   }
 
@@ -363,7 +368,7 @@ export default function PhrasePlayer({ story }: PhrasePlayerProps) {
           )}
 
           {textVisible ? (
-            <div className="learn-words" lang="gu">
+            <div className="learn-words" lang={learningLanguage}>
               <p className="gujarati-display">{phrase.usage}</p>
               <p className="learn-meaning">
                 <span>{text.means}</span>
@@ -377,11 +382,12 @@ export default function PhrasePlayer({ story }: PhrasePlayerProps) {
           <div className="learn-audio-row">
             <AudioButton
               contentId={phrase.usageContentId}
-              fileName={phrase.usageFileName}
+              fileName={localizedAudioFileName(phrase.usageContentId, learningLanguage)}
               label={text.hearSentence}
               busyLabel={text.gettingVoice}
               playingLabel={text.playing}
               errorLabel={text.voiceError}
+              learningLanguage={learningLanguage}
             />
           </div>
 
@@ -423,7 +429,7 @@ export default function PhrasePlayer({ story }: PhrasePlayerProps) {
             evaluation={evaluation}
             language={language}
             replayContentId={phrase.usageContentId}
-            replayFileName={phrase.usageFileName}
+            replayFileName={localizedAudioFileName(phrase.usageContentId, learningLanguage)}
             isLastChallenge={index === phrases.length - 1}
             onContinue={() => {
               if (index < phrases.length - 1) {
@@ -436,7 +442,7 @@ export default function PhrasePlayer({ story }: PhrasePlayerProps) {
             }}
           />
 
-          {!story.reviewed && <p className="story-review-note">{text.review}</p>}
+          {!story.reviewed && <p className="story-review-note">{text.review(getLearningLanguage(learningLanguage)?.name ?? "selected-language")}</p>}
         </section>
 
         {index === phrases.length - 1 && <p className="learn-done-note">{text.doneNote}</p>}
